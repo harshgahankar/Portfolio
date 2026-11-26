@@ -466,9 +466,9 @@ updateSkills("software");
   /* 2. Typewriter for the role lines */
   var roleEl = document.querySelector(".hero-role");
   if (roleEl) {
-    var lines = ["Web Designer &", "UIUX Creator"];
+    var lines = ["Software Engineer &", "UI/UX Creator"];
     if (reduceMotion) {
-      roleEl.innerHTML = "Web Designer &<br>UIUX Creator";
+      roleEl.innerHTML = "Software Engineer &amp;<br>UI/UX Creator";
       return;
     }
     roleEl.innerHTML = "";
@@ -593,55 +593,16 @@ updateSkills("software");
   depth();
 })();
 
-/* Experience shelf: reveal + archive filter */
-(function () {
-  var section = document.getElementById("experience");
-  if (!section) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  section.classList.add("js");
-
-  var cards = section.querySelectorAll(".podium-card, .arch-row");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    cards.forEach(function (c) { io.observe(c); });
-  } else {
-    cards.forEach(function (c) { c.classList.add("in"); });
-  }
-
-  var btns = section.querySelectorAll(".arch-filter-btn");
-  var rows = section.querySelectorAll(".arch-row");
-  var count = document.getElementById("archCount");
-  btns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      btns.forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      var f = btn.getAttribute("data-filter");
-      var n = 0;
-      rows.forEach(function (r) {
-        var show = f === "all" || r.getAttribute("data-cat") === f;
-        r.classList.toggle("arch-hidden", !show);
-        if (show) n++;
-      });
-      if (count) count.textContent = "— SHOWING " + n + " OF " + rows.length;
-    });
-  });
-})();
-
-/* Project Cartridge Console — shelf of cartridges, console screen, detail panel */
+/* Projects — index list with hover video preview + case-study dialog */
 (function () {
   var section = document.getElementById("projects");
-  if (!section || !section.classList.contains("cart-section")) return;
+  if (!section || !section.classList.contains("work-section")) return;
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fineHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 861px)");
 
-  /* Verified project data from this portfolio — edit here to add/remove/reorder. */
+  /* Project data — edit here to add/remove/reorder. Each project can also set
+     `groups` (filter chips) and `award` (badge next to the name): see GROUPS / AWARDS below. */
   var PROJECTS = [
     {
       name: "ClauseWise", cat: "AI CONTRACT ANALYSIS",
@@ -809,556 +770,385 @@ updateSkills("software");
     }
   ];
 
-  /* Cartridge accent colours, by project order. */
-  var COLORS = ["#FF7A18", "#2dd4bf", "#facc15", "#a78bfa", "#f87171", "#60a5fa", "#4ade80", "#f472b6", "#fb923c", "#38bdf8"];
+  /* Filter chips. A project shows under every chip whose key is in its groups. */
+  var FILTERS = [
+    { key: "all", label: "All" },
+    { key: "ai", label: "AI" },
+    { key: "web", label: "Web" },
+    { key: "vision", label: "Computer Vision" },
+    { key: "progress", label: "In progress" }
+  ];
 
-  var shelf = document.getElementById("cartShelf");
-  var consoleEl = document.getElementById("cartConsole");
-  var dock = document.getElementById("cartDock");
-  var dockCart = document.getElementById("cartDockCart");
-  var screen = document.getElementById("cartScreen");
-  var screenImg = document.getElementById("cartScreenImg");
-  var hudName = document.getElementById("cartHudName");
-  var hudStatus = document.getElementById("cartHudStatus");
-  var hudDesc = document.getElementById("cartHudDesc");
-  var press = document.getElementById("cartPress");
-  var screenBg = document.getElementById("cartScreenBg");
-  var bootName = document.getElementById("cartBootName");
-  var readout = document.getElementById("cartReadout");
-  var startBtn = document.getElementById("cartStart");
-  var panelBody = document.getElementById("cartPanelBody");
-  var countEl = document.getElementById("cartCount");
-  if (!shelf || !consoleEl || !dock || !dockCart || !screen || !panelBody) return;
+  /* groups + award per project name (kept here so the data above stays readable) */
+  var GROUPS = {
+    "ClauseWise": ["ai", "web"],
+    "SiteOps": ["web", "vision"],
+    "Faillens AI": ["ai", "web"],
+    "SkillOrbit": ["ai", "web"],
+    "ThermaCity": ["ai", "web"],
+    "Skillo": ["ai", "web"],
+    "CyberResQ": ["web"],
+    "Civic Eye": ["ai", "vision"],
+    "Tryvelle": ["web", "vision"],
+    "Wanderer": ["ai"]
+  };
+  var AWARDS = {
+    "SiteOps": "HackFusion '26",
+    "CyberResQ": "Top 10 · Microsoft",
+    "Civic Eye": "1st Runner-up"
+  };
+
+  PROJECTS.forEach(function (p) {
+    p.groups = (p.groups || GROUPS[p.name] || []).slice();
+    if (p.status === "soon" && p.groups.indexOf("progress") < 0) p.groups.push("progress");
+    if (!p.award && AWARDS[p.name]) p.award = AWARDS[p.name];
+  });
+
+  var STATUS = { live: "Live", soon: "In progress", code: "Source only" };
+
+  var listEl = document.getElementById("workList");
+  var filtersEl = document.getElementById("workFilters");
+  var countEl = document.getElementById("workCount");
+  var preview = document.getElementById("workPreview");
+  var pvImg = document.getElementById("workPreviewImg");
+  var pvVideo = document.getElementById("workPreviewVideo");
+  var dialog = document.getElementById("workDialog");
+  var dlgBody = document.getElementById("workDlgBody");
+  var dlgInfo = document.getElementById("workDlgInfo");
+  var dlgVideo = document.getElementById("workDlgVideo");
+  var dlgCount = document.getElementById("workDlgCount");
+  if (!listEl || !filtersEl || !preview || !dialog) return;
 
   var N = PROJECTS.length;
-  var loaded = -1;      /* index of the cartridge in the console, -1 = empty */
-  var token = 0;        /* bumps on every load/eject so stale timers no-op */
-  var fly = null;       /* cartridge clone currently flying to the console */
-  var demo = false;     /* true while attract mode is driving the console */
-  var artEl = screenImg.parentNode;
-  var soundBtn = document.getElementById("cartSound");
-  var toastEl = document.getElementById("cartToast");
-
-  /* Hidden ninth cartridge — joins the shelf after a visitor loads 3 different
-     projects (remembered in localStorage). Edit the text here freely. */
-  var SECRET = {
-    secret: true,
-    name: "Player One", cat: "SECRET CARTRIDGE · PLAYER PROFILE",
-    desc: "Harsh Gahankar — Computer Engineering student, web designer and UI/UX creator.",
-    tags: ["Web Design", "UI/UX", "Hackathons"],
-    img: "assets/myself.webp",
-    alt: "Portrait of Harsh Gahankar",
-    live: null, repo: null,
-    status: "secret", context: null,
-    features: [
-      "5 hackathon podiums",
-      "Top 10 of 500+ teams",
-      "Projects across web, AI and design"
-    ]
-  };
-  var SECRET_AFTER = 3;
-  var unlocked = false;
-  var explored = {};
-
-  /* --- sound: synthesised with Web Audio, on by default (a visitor's mute is remembered).
-     Browsers block audio until the first click/tap/key press, so nothing plays before that. --- */
-  var soundOn = true, actx = null, gesture = false;
-  try { if (localStorage.getItem("hg-sound") === "off") soundOn = false; } catch (e) { /* storage blocked */ }
-  ["pointerdown", "keydown", "touchend"].forEach(function (ev) {
-    window.addEventListener(ev, function () { gesture = true; }, { capture: true, passive: true });
-  });
-
-  function tone(freq, start, dur, type, vol) {
-    var o = actx.createOscillator(), g = actx.createGain();
-    var t = actx.currentTime + start;
-    o.type = type || "square";
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol || 0.05, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g);
-    g.connect(actx.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  }
-
-  var SFX = {
-    click: function () { tone(140, 0, 0.07, "square", 0.09); tone(70, 0.02, 0.09, "triangle", 0.14); },
-    chime: function () { tone(523.25, 0, 0.12); tone(659.25, 0.1, 0.12); tone(783.99, 0.2, 0.22); },
-    eject: function () { tone(330, 0, 0.08); tone(220, 0.07, 0.12); },
-    secret: function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.16); }); }
-  };
-
-  function sfx(name) {
-    if (!soundOn || !gesture || demo) return;
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      SFX[name]();
-    } catch (e) { /* audio unavailable: stay silent */ }
-  }
-
-  /* --- project video on the screen --- */
-  var video = document.getElementById("cartVideo");
-
-  function videoAudible() { return soundOn && gesture && !demo; }
-
-  function playVideo() {
-    if (!video || !video.getAttribute("src") || reduceMotion) return;
-    video.muted = !videoAudible();
-    var pr = video.play();
-    /* unmuted autoplay can be refused: fall back to muted */
-    if (pr && pr.catch) pr.catch(function () { video.muted = true; video.play().catch(function () {}); });
-  }
-
-  function setVideo(p) {
-    if (!video) return;
-    video.pause();
-    if (p && p.video) {
-      screen.classList.add("has-video");
-      video.setAttribute("aria-label", p.name + " demo video");
-      video.controls = reduceMotion; /* no autoplay for reduced motion: let them press play */
-      video.preload = "auto";
-      video.src = p.video;
-    } else {
-      screen.classList.remove("has-video");
-      video.removeAttribute("src");
-      video.load();
-    }
-  }
-
-  function setSound(on) {
-    soundOn = on;
-    if (video) video.muted = !videoAudible();
-    try { localStorage.setItem("hg-sound", on ? "on" : "off"); } catch (e) { /* storage blocked */ }
-    if (!soundBtn) return;
-    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
-    soundBtn.textContent = soundOn ? "♪ ON" : "♪ OFF";
-  }
-
-  /* where START / PRESS START should go for a cartridge */
-  function dest(p) {
-    if (p.secret) return { href: "#contact", ext: false, what: "CONTACT", label: "Go to the contact section" };
-    return {
-      href: p.live || p.repo, ext: true, what: p.live ? "LIVE DEMO" : "SOURCE CODE",
-      label: (p.live ? "Open the live demo of " : "Open the source code of ") + p.name
-    };
-  }
-
-  function point(a, d) {
-    a.href = d.href;
-    a.setAttribute("aria-label", d.label);
-    if (d.ext) a.setAttribute("target", "_blank"); else a.removeAttribute("target");
-  }
+  var filter = "all";
 
   function pad(n) { return String(n).padStart(2, "0"); }
-
-  function later(fn, ms) {
-    var t = token;
-    setTimeout(function () { if (t === token) fn(); }, ms);
+  function visible() {
+    var out = [];
+    PROJECTS.forEach(function (p, i) { if (filter === "all" || p.groups.indexOf(filter) >= 0) out.push(i); });
+    return out;
   }
 
-  function removeFly() {
-    if (fly && fly.parentNode) fly.parentNode.removeChild(fly);
-    fly = null;
+  /* ---------- render list + chips ---------- */
+  listEl.innerHTML = PROJECTS.map(function (p, i) {
+    return '<li class="work-item" data-i="' + i + '" style="--d:' + (0.05 + i * 0.05).toFixed(2) + 's">'
+      + '<button type="button" class="work-row" aria-haspopup="dialog" aria-label="' + p.name + " — " + p.cat.toLowerCase() + '. Open case study">'
+      + '<span class="work-num">' + pad(i + 1) + "</span>"
+      + '<span class="work-thumb"><img src="' + p.img + '" alt="" loading="lazy" /></span>'
+      + '<span class="work-name">' + p.name + (p.award ? '<em class="work-award">' + p.award + "</em>" : "") + "</span>"
+      + '<span class="work-cat">' + p.cat + "</span>"
+      + '<span class="work-stack">' + p.tags.join(" · ") + "</span>"
+      + '<span class="work-status ' + p.status + '"><b></b>' + (STATUS[p.status] || "") + "</span>"
+      + '<span class="work-arrow" aria-hidden="true">↗</span>'
+      + "</button></li>";
+  }).join("");
+  var items = listEl.querySelectorAll(".work-item");
+
+  filtersEl.innerHTML = FILTERS.map(function (f) {
+    var n = f.key === "all" ? N : PROJECTS.filter(function (p) { return p.groups.indexOf(f.key) >= 0; }).length;
+    if (!n) return "";
+    return '<button type="button" class="work-chip" data-f="' + f.key + '" aria-pressed="' + (f.key === filter) + '">'
+      + f.label + "<sup>" + pad(n) + "</sup></button>";
+  }).join("");
+
+  function applyFilter() {
+    var vis = visible();
+    items.forEach(function (li, i) {
+      var on = vis.indexOf(i) >= 0;
+      li.classList.toggle("is-out", !on);
+      li.querySelector(".work-row").tabIndex = on ? 0 : -1;
+      li.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    countEl.textContent = filter === "all"
+      ? N + " projects"
+      : "Showing " + vis.length + " of " + N;
+    filtersEl.querySelectorAll(".work-chip").forEach(function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-f") === filter ? "true" : "false");
+    });
   }
 
-  /* --- markup builders --- */
-  function cartHTML(p, i) {
-    if (p.secret) {
-      return '<span class="cart secret"><span class="cart-grip"></span>'
-        + '<span class="cart-label"><span class="cart-q">?</span><span class="cart-label-name">???</span></span>'
-        + '<span class="cart-foot"><i>??</i><b class="cart-led secret"></b></span></span>';
-    }
-    var flag = p.status === "soon" ? '<span class="cart-ribbon soon">COMING SOON</span>'
-      : p.status === "code" ? '<span class="cart-ribbon code">DEV KIT</span>' : "";
-    return '<span class="cart' + (p.plain ? " plain" : "") + '" style="--c:' + COLORS[i % COLORS.length] + '">'
-      + '<span class="cart-grip"></span>'
-      + '<span class="cart-label"><img src="' + p.img + '" alt="" draggable="false" />'
-      + '<span class="cart-label-name">' + p.name + "</span></span>"
-      + '<span class="cart-foot"><i>' + pad(i + 1) + '</i><b class="cart-led ' + p.status + '"></b></span>'
-      + flag
-      + (p.sticker ? '<span class="cart-sticker">' + p.sticker + "</span>" : "")
-      + "</span>";
+  filtersEl.addEventListener("click", function (e) {
+    var chip = e.target.closest(".work-chip");
+    if (!chip) return;
+    filter = chip.getAttribute("data-f");
+    applyFilter();
+  });
+
+  /* ---------- floating preview (desktop, fine pointer) ---------- */
+  var active = -1, pvShown = false;
+  var tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, rafOn = false;
+
+  function setActive(i) {
+    if (i === active) return;
+    if (active >= 0 && items[active]) items[active].classList.remove("active");
+    active = i;
+    listEl.classList.toggle("hovering", i >= 0);
+    if (i < 0) return;
+    items[i].classList.add("active");
   }
 
-  function statusPill(p) {
-    if (p.status === "live") return '<span class="live-pill live"><b></b>LIVE</span>';
-    if (p.status === "soon") return '<span class="live-pill soon"><b></b>SOON</span>';
-    if (p.status === "code") return '<span class="live-pill code"><b></b>CODE</span>';
-    if (p.status === "secret") return '<span class="live-pill soon"><b></b>SECRET</span>';
-    return "";
-  }
-
-  function pickHTML(p, i) {
-    return '<button type="button" class="cart-pick" data-i="' + i + '" aria-pressed="false"'
-      + ' style="--d:' + (p.secret ? 0 : 0.1 + i * 0.07).toFixed(2) + 's"'
-      + ' aria-label="' + (p.secret ? "Load the secret cartridge" : "Load " + p.name + " — " + p.desc) + '">'
-      + cartHTML(p, i) + "</button>";
-  }
-
-  function panelHTML(i) {
-    if (i < 0) {
-      return '<div class="cart-empty"><p class="cart-cat">CONSOLE EMPTY</p>'
-        + '<h3 class="cart-name">No cartridge loaded</h3>'
-        + '<p class="cart-cs-text">Pick a project from the shelf to read its file.</p></div>';
-    }
+  function loadPreview(i) {
     var p = PROJECTS[i];
-    var badges = p.tags.map(function (t) { return "<span>" + t + "</span>"; }).join("");
+    if (pvImg.getAttribute("src") !== p.img) pvImg.src = p.img;
+    if (!p.video || reduceMotion) { preview.classList.remove("ready"); pvVideo.removeAttribute("src"); return; }
+    if (pvVideo.getAttribute("src") !== p.video) {
+      preview.classList.remove("ready");
+      pvVideo.src = p.video;
+      pvVideo.currentTime = 0;
+    }
+    playWithSound(pvVideo);
+  }
+  pvVideo.addEventListener("playing", function () { preview.classList.add("ready"); });
+
+  /* --- sound: hover isn't a "user gesture", so browsers only allow a video's sound
+     once the visitor has clicked, tapped or pressed a key somewhere on the page.
+     Until then the preview plays muted with a hint; the first click turns sound on. --- */
+  var PREVIEW_VOLUME = 0.7;
+  var pvTag = preview.querySelector(".work-preview-tag");
+
+  function canPlaySound() {
+    return !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  }
+
+  function setTag(muted) {
+    pvTag.innerHTML = muted ? "<b></b>Click anywhere for sound" : "<b></b>View case study";
+  }
+
+  function playWithSound(v) {
+    v.volume = PREVIEW_VOLUME;
+    v.muted = !canPlaySound();
+    setTag(v.muted);
+    var pr = v.play();
+    if (pr && pr.catch) {
+      pr.catch(function () {
+        /* sound refused: fall back to muted so the preview still plays */
+        v.muted = true;
+        setTag(true);
+        v.play().catch(function () {});
+      });
+    }
+  }
+
+  /* the first click/key anywhere unlocks sound for the preview that's playing */
+  function unlockSound() {
+    if (pvShown && pvVideo.muted && !pvVideo.paused) {
+      pvVideo.muted = false;
+      setTag(false);
+    }
+  }
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () { setTimeout(unlockSound, 0); }, { capture: true, passive: true });
+  });
+
+  function showPreview(i) {
+    loadPreview(i);
+    if (!pvShown) {
+      pvShown = true;
+      cx = tx; cy = ty; /* appear at the cursor, don't fly in from the corner */
+      place();
+      preview.classList.add("show");
+    }
+  }
+
+  function hidePreview() {
+    pvShown = false;
+    preview.classList.remove("show");
+    pvVideo.pause();
+    setActive(-1);
+  }
+
+  function place() {
+    var w = preview.offsetWidth, h = preview.offsetHeight;
+    /* sit to the right of the cursor; flip left near the right edge */
+    var x = cx + 28, y = cy - h / 2;
+    if (x + w > window.innerWidth - 16) x = cx - w - 28;
+    y = Math.max(16, Math.min(window.innerHeight - h - 16, y));
+    var tilt = reduceMotion ? 0 : Math.max(-6, Math.min(6, vx * 0.25));
+    preview.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + tilt.toFixed(2) + "deg)";
+  }
+
+  function loop() {
+    var k = reduceMotion ? 1 : 0.16;
+    var px = cx;
+    cx += (tx - cx) * k;
+    cy += (ty - cy) * k;
+    vx = cx - px;
+    place();
+    if (pvShown && (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3 || Math.abs(vx) > 0.05)) {
+      requestAnimationFrame(loop);
+    } else {
+      rafOn = false;
+    }
+  }
+  function kick() { if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } }
+
+  listEl.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !fineHover.matches) return;
+    tx = e.clientX; ty = e.clientY;
+    var li = e.target.closest(".work-item");
+    if (!li || li.classList.contains("is-out")) { hidePreview(); return; }
+    var i = parseInt(li.getAttribute("data-i"), 10);
+    setActive(i);
+    showPreview(i);
+    kick();
+  });
+  listEl.addEventListener("pointerleave", hidePreview);
+  window.addEventListener("scroll", function () { if (pvShown && !listEl.matches(":hover")) hidePreview(); }, { passive: true });
+
+  /* keyboard: preview sits beside the focused row */
+  listEl.addEventListener("focusin", function (e) {
+    var li = e.target.closest(".work-item");
+    if (!li || !fineHover.matches || !e.target.matches(":focus-visible")) return;
+    var i = parseInt(li.getAttribute("data-i"), 10);
+    var r = li.getBoundingClientRect();
+    tx = cx = r.left + r.width * 0.42;
+    ty = cy = r.top + r.height / 2;
+    setActive(i);
+    showPreview(i);
+    place();
+  });
+  listEl.addEventListener("focusout", function (e) {
+    if (!listEl.contains(e.relatedTarget)) hidePreview();
+  });
+
+  /* ---------- touch / narrow screens: play the thumbnail of the row in the
+     middle of the screen, after it has stayed there a moment ---------- */
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (!fineHover.matches && !reduceMotion && !saveData && "IntersectionObserver" in window) {
+    var thumbVideo = document.createElement("video");
+    thumbVideo.muted = true;
+    thumbVideo.loop = true;
+    thumbVideo.playsInline = true;
+    thumbVideo.setAttribute("playsinline", "");
+    thumbVideo.setAttribute("aria-hidden", "true");
+    thumbVideo.preload = "none";
+    var dwell = null, thumbOwner = null;
+    thumbVideo.addEventListener("playing", function () { if (thumbOwner) thumbOwner.classList.add("ready"); });
+
+    var centerIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var li = en.target, p = PROJECTS[parseInt(li.getAttribute("data-i"), 10)];
+        clearTimeout(dwell);
+        dwell = setTimeout(function () {
+          if (!p.video) return;
+          var thumb = li.querySelector(".work-thumb");
+          if (thumbOwner && thumbOwner !== thumb) thumbOwner.classList.remove("ready");
+          thumbOwner = thumb;
+          thumb.appendChild(thumbVideo);
+          if (thumbVideo.getAttribute("src") !== p.video) thumbVideo.src = p.video;
+          thumbVideo.play().catch(function () {});
+        }, 700);
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    items.forEach(function (li) { centerIO.observe(li); });
+
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (!en.isIntersecting) { clearTimeout(dwell); thumbVideo.pause(); } });
+    }).observe(listEl);
+  }
+
+  /* ---------- case-study dialog ---------- */
+  var current = -1;
+
+  function infoHTML(i) {
+    var p = PROJECTS[i];
     var links = (p.live ? '<a class="project-listing-btn project-listing-btn-visit" href="' + p.live + '" target="_blank" rel="noopener noreferrer">Live Demo <span>→</span></a>' : "")
       + (p.repo ? '<a class="project-listing-btn project-listing-btn-repo" href="' + p.repo + '" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a>' : "");
-    if (p.secret) {
-      links = '<a class="project-listing-btn project-listing-btn-visit" href="#contact">Say hi <span>→</span></a>'
-        + '<a class="project-listing-btn project-listing-btn-repo" href="assets/Harsh-Gahankar-Resume.pdf" download>Resume <span>↓</span></a>';
-    }
-    var feats = p.features.map(function (f) { return "<li>" + f + "</li>"; }).join("");
-    /* Case-study structure: Problem -> My role -> Stack -> Outcome.
-       Add `problem`, `role` and `outcome` to a project above to override the defaults. */
-    var outcome = (p.outcome ? '<p class="cart-cs-text">' + p.outcome + "</p>" : "")
-      + (!p.outcome && p.context ? '<p class="cart-cs-text cart-cs-win">' + p.context + "</p>" : "")
-      + '<ul class="cart-feats">' + feats + "</ul>";
-    var steps = [
-      [p.secret ? "PLAYER" : "PROBLEM", '<p class="cart-cs-text">' + (p.problem || p.desc) + "</p>"],
-      p.role ? ["MY ROLE", '<p class="cart-cs-text">' + p.role + "</p>"] : null,
-      [p.secret ? "SKILLS" : "STACK", '<div class="cart-stack">' + badges + "</div>"],
-      [p.secret ? "HIGH SCORES" : "OUTCOME", outcome]
-    ].filter(Boolean);
-    var cs = steps.map(function (st, k) {
-      return '<div class="cart-cs-step"><p class="cart-step-label"><b>' + pad(k + 1) + "</b>" + st[0] + "</p>" + st[1] + "</div>";
-    }).join("");
-    return '<div class="cart-cat-row"><span class="cart-cat">' + p.cat + "</span>" + statusPill(p) + "</div>"
-      + '<h3 class="cart-name">' + p.name + "</h3>"
-      + (links ? '<div class="cart-links">' + links + "</div>" : "")
-      + '<div class="cart-cs">' + cs + "</div>";
+    var pill = p.status === "live" ? '<span class="live-pill live"><b></b>LIVE</span>'
+      : p.status === "soon" ? '<span class="live-pill soon"><b></b>IN PROGRESS</span>'
+      : '<span class="live-pill code"><b></b>SOURCE ONLY</span>';
+    return '<div class="work-dlg-cat-row"><span class="work-dlg-cat">' + p.cat + "</span>" + pill + "</div>"
+      + '<h3 class="work-dlg-name" id="workDlgTitle">' + p.name + "</h3>"
+      + (p.context ? '<p class="work-dlg-win">' + p.context + "</p>" : "")
+      + '<p class="work-dlg-desc">' + (p.problem || p.desc) + "</p>"
+      + (links ? '<div class="work-dlg-links">' + links + "</div>" : "")
+      + (p.role ? '<p class="work-dlg-label">MY ROLE</p><p class="work-dlg-desc">' + p.role + "</p>" : "")
+      + '<p class="work-dlg-label">STACK</p><div class="work-dlg-stack">'
+      + p.tags.map(function (t) { return "<span>" + t + "</span>"; }).join("") + "</div>"
+      + '<p class="work-dlg-label">' + (p.outcome ? "OUTCOME" : "WHAT IT DOES") + "</p>"
+      + (p.outcome ? '<p class="work-dlg-desc">' + p.outcome + "</p>" : "")
+      + '<ul class="work-dlg-feats">' + p.features.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>";
   }
 
-  /* --- shelf --- */
-  shelf.innerHTML = PROJECTS.map(pickHTML).join("");
-  shelf.style.setProperty("--n", N);
-  var picks = shelf.querySelectorAll(".cart-pick");
-
-  function unlockSecret(silent) {
-    if (unlocked) return;
-    unlocked = true;
-    PROJECTS.push(SECRET);
-    N = PROJECTS.length;
-    shelf.style.setProperty("--n", N);
-    shelf.insertAdjacentHTML("beforeend", pickHTML(SECRET, N - 1));
-    picks = shelf.querySelectorAll(".cart-pick");
-    countEl.innerHTML = countEl.innerHTML.replace(/\/ \d+/, "/ " + pad(N));
-    readout.innerHTML = readout.innerHTML.replace(/\/\d+/, "/" + pad(N));
-    try { localStorage.setItem("hg-secret-cart", "1"); } catch (e) { /* storage blocked */ }
-    if (silent) return;
-    if (shelf.scrollWidth > shelf.clientWidth) shelf.scrollTo({ left: shelf.scrollWidth, behavior: "smooth" });
-    sfx("secret");
-    if (toastEl) {
-      toastEl.textContent = "✦ SECRET CARTRIDGE UNLOCKED";
-      toastEl.classList.add("show");
-      setTimeout(function () { toastEl.classList.remove("show"); }, 5000);
-    }
-  }
-
-  /* --- everything that follows the loaded index, minus the animation --- */
-  function sync(animatePanel) {
-    var p = loaded >= 0 ? PROJECTS[loaded] : null;
-
-    picks.forEach(function (b, i) {
-      var on = i === loaded;
-      b.classList.toggle("out", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-
-    countEl.innerHTML = p ? pad(loaded + 1) + " <span>/ " + pad(N) + "</span>" : "-- <span>/ " + pad(N) + "</span>";
-
-    if (p) {
-      var d = dest(p);
-      readout.innerHTML = pad(loaded + 1) + "/" + pad(N) + " · " + p.name.toUpperCase()
-        + "<span>START → " + d.what + "</span>";
-      if (d.href) {
-        point(startBtn, d);
-        startBtn.setAttribute("aria-disabled", "false");
-      }
-    } else {
-      readout.innerHTML = "NO CARTRIDGE<span>PICK ONE FROM THE SHELF</span>";
-      startBtn.removeAttribute("href");
-      startBtn.setAttribute("aria-disabled", "true");
-      startBtn.removeAttribute("aria-label");
-    }
-
-    if (animatePanel && !reduceMotion) {
-      var idx = loaded;
-      panelBody.classList.add("switching");
-      setTimeout(function () {
-        if (idx === loaded) panelBody.innerHTML = panelHTML(idx);
-        panelBody.classList.remove("switching");
-      }, 180);
-    } else {
-      panelBody.innerHTML = panelHTML(loaded);
-    }
-  }
-
-  /* --- screen --- */
-  function boot(i) {
+  function fill(i) {
     var p = PROJECTS[i];
-    bootName.textContent = "LOADING " + p.name.toUpperCase();
-    hudName.textContent = p.name;
-    hudDesc.textContent = p.desc;
-    hudStatus.innerHTML = statusPill(p);
-    point(press, dest(p));
-    artEl.classList.toggle("plain", !!(p.secret || p.plain));
-    screenBg.src = p.img;
-    screenImg.src = p.img;
-    screenImg.alt = p.alt;
-    setVideo(p);
-    if (reduceMotion) { screen.setAttribute("data-state", "on"); return; }
-    screen.setAttribute("data-state", "blank");
-    void screen.offsetWidth; /* restart the loading bar */
-    screen.setAttribute("data-state", "booting");
-    later(function () { screen.setAttribute("data-state", "on"); sfx("chime"); playVideo(); }, 850);
-  }
-
-  /* --- drop the cartridge from the raised position into the slot --- */
-  function seat(i) {
-    dockCart.innerHTML = cartHTML(PROJECTS[i], i);
-    dockCart.className = "cart-dock-cart raised";
-    void dockCart.offsetWidth;
-    dockCart.className = "cart-dock-cart seated";
-    later(function () {
-      consoleEl.classList.remove("thunk");
-      void consoleEl.offsetWidth;
-      consoleEl.classList.add("thunk");
-      sfx("click");
-    }, 170);
-    boot(i);
-  }
-
-  /* fromRect: where the cartridge starts flying from (defaults to its shelf spot) */
-  /* auto: true when the console loads it by itself (first load, attract mode) */
-  function load(i, fromRect, auto) {
-    i = (i + N) % N;
-    if (i === loaded) return;
-    if (!auto && !unlocked && !PROJECTS[i].secret) {
-      explored[i] = true;
-      if (Object.keys(explored).length >= SECRET_AFTER) setTimeout(function () { unlockSecret(false); }, 1700);
-    }
-    token++;
-    removeFly();
-    var hadOne = loaded >= 0;
-    var from = fromRect || picks[i].getBoundingClientRect();
-    loaded = i;
-    sync(true);
-
-    if (reduceMotion) {
-      dockCart.innerHTML = cartHTML(PROJECTS[i], i);
-      dockCart.className = "cart-dock-cart seated";
-      boot(i);
-      return;
-    }
-
-    if (hadOne) dockCart.className = "cart-dock-cart ejecting";
-    screen.setAttribute("data-state", "blank");
-
-    var to = dock.getBoundingClientRect();
-    fly = document.createElement("div");
-    fly.className = "cart-fly";
-    fly.style.left = from.left + "px";
-    fly.style.top = from.top + "px";
-    fly.style.width = from.width + "px";
-    fly.style.height = from.height + "px";
-    fly.innerHTML = cartHTML(PROJECTS[i], i);
-    document.body.appendChild(fly);
-    void fly.offsetWidth;
-    fly.style.transform = "translate(" + (to.left - from.left) + "px," + (to.top - from.top) + "px) scale("
-      + (to.width / from.width) + "," + (to.height / from.height) + ")";
-
-    later(function () { removeFly(); seat(i); }, 440);
-  }
-
-  function eject() {
-    if (loaded < 0) return;
-    token++;
-    removeFly();
-    loaded = -1;
-    dockCart.className = "cart-dock-cart ejecting";
-    screen.setAttribute("data-state", "idle");
-    setVideo(null);
-    sync(true);
-    sfx("eject");
-  }
-
-  /* pause the video while the console is scrolled away; resume when it's back */
-  if (video && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) video.pause();
-        else if (screen.getAttribute("data-state") === "on" && video.paused) playVideo();
-      });
-    }, { threshold: 0.25 }).observe(screen);
-  }
-
-  /* --- click / keyboard --- */
-  var suppressClick = false;
-  shelf.addEventListener("click", function (e) {
-    if (suppressClick) return;
-    var btn = e.target.closest(".cart-pick");
-    if (btn) load(parseInt(btn.getAttribute("data-i"), 10));
-  });
-
-  document.getElementById("cartPrev").addEventListener("click", function () { load(loaded < 0 ? N - 1 : loaded - 1); });
-  document.getElementById("cartNext").addEventListener("click", function () { load(loaded < 0 ? 0 : loaded + 1); });
-  document.getElementById("cartEject").addEventListener("click", eject);
-  startBtn.addEventListener("click", function (e) { if (!startBtn.getAttribute("href")) e.preventDefault(); });
-
-  if (soundBtn) {
-    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
-    soundBtn.textContent = soundOn ? "♪ ON" : "♪ OFF";
-    soundBtn.addEventListener("click", function () {
-      setSound(!soundOn);
-      sfx("chime");
-    });
-  }
-
-  /* arrows walk the shelf (Enter loads the focused cartridge), Esc ejects */
-  section.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { eject(); return; }
-    var btn = e.target.closest ? e.target.closest(".cart-pick") : null;
-    if (!btn) return;
-    var i = parseInt(btn.getAttribute("data-i"), 10), to = -1;
-    if (e.key === "ArrowRight") to = (i + 1) % N;
-    else if (e.key === "ArrowLeft") to = (i - 1 + N) % N;
-    else if (e.key === "Home") to = 0;
-    else if (e.key === "End") to = N - 1;
-    if (to < 0) return;
-    e.preventDefault();
-    picks[to].focus();
-  });
-
-  /* --- attract mode: after IDLE ms with no activity the console cycles by itself.
-     Moving the pointer or scrolling pauses it; a click, key or touch ends it. --- */
-  var IDLE = 10000, STEP = 12000; /* STEP: long enough to see some of each video */
-  var demoDead = reduceMotion, demoTimer = null, inView = false, lastActive = Date.now();
-
-  function demoOff() {
-    if (!demo) return;
-    demo = false;
-    consoleEl.classList.remove("demo");
-    panelBody.setAttribute("aria-live", "polite");
-  }
-
-  function scheduleDemo(ms) {
-    clearTimeout(demoTimer);
-    if (!demoDead) demoTimer = setTimeout(demoTick, ms);
-  }
-
-  function demoTick() {
-    var quiet = Date.now() - lastActive;
-    if (!inView || document.hidden || drag || quiet < IDLE) {
-      demoOff();
-      scheduleDemo(Math.max(2000, IDLE - quiet));
-      return;
-    }
-    demo = true;
-    consoleEl.classList.add("demo");
-    panelBody.setAttribute("aria-live", "off"); /* don't narrate the demo */
-    load(loaded < 0 ? 0 : loaded + 1, null, true);
-    scheduleDemo(STEP);
-  }
-
-  function killDemo() {
-    if (demoDead) return;
-    demoDead = true;
-    clearTimeout(demoTimer);
-    demoOff();
-  }
-
-  section.addEventListener("pointermove", function () { lastActive = Date.now(); demoOff(); }, { passive: true });
-  window.addEventListener("scroll", function () { lastActive = Date.now(); }, { passive: true });
-  ["pointerdown", "touchstart", "keydown", "click", "focusin"].forEach(function (ev) {
-    section.addEventListener(ev, killDemo, { passive: true });
-  });
-
-  if (!demoDead && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { inView = en.isIntersecting; });
-    }, { threshold: 0.5 }).observe(consoleEl);
-  } else {
-    demoDead = true;
-  }
-
-  /* --- drag a cartridge into the console (mouse / pen only; touch taps) --- */
-  var drag = null;
-
-  function overConsole(e) {
-    var r = consoleEl.getBoundingClientRect();
-    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 24 && e.clientY <= r.bottom;
-  }
-
-  if (!reduceMotion) {
-    shelf.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "touch" || e.button !== 0) return;
-      var btn = e.target.closest(".cart-pick");
-      if (!btn || btn.classList.contains("out")) return;
-      drag = { btn: btn, i: parseInt(btn.getAttribute("data-i"), 10), sx: e.clientX, sy: e.clientY, el: null };
-    });
-
-    window.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-      if (!drag.el) {
-        if (dx * dx + dy * dy < 64) return;
-        var r = drag.btn.getBoundingClientRect();
-        var el = document.createElement("div");
-        el.className = "cart-fly dragging";
-        el.style.left = r.left + "px";
-        el.style.top = r.top + "px";
-        el.style.width = r.width + "px";
-        el.style.height = r.height + "px";
-        el.innerHTML = cartHTML(PROJECTS[drag.i], drag.i);
-        document.body.appendChild(el);
-        drag.el = el;
-        drag.btn.classList.add("lifted");
-        section.classList.add("dragging");
+    current = i;
+    var vis = visible(), pos = vis.indexOf(i);
+    dlgCount.innerHTML = pad(pos + 1) + " <span>/ " + pad(vis.length) + "</span>";
+    dlgInfo.innerHTML = infoHTML(i);
+    dlgVideo.pause();
+    if (p.video) {
+      dlgVideo.parentNode.hidden = false;
+      dlgVideo.setAttribute("aria-label", p.name + " demo video");
+      dlgVideo.poster = "";
+      dlgVideo.src = p.video;
+      /* opened by a click, so sound is allowed; the controls can mute it */
+      dlgVideo.muted = false;
+      dlgVideo.volume = 1;
+      if (!reduceMotion) {
+        dlgVideo.play().catch(function () { dlgVideo.muted = true; dlgVideo.play().catch(function () {}); });
       }
-      drag.el.style.transform = "translate(" + dx + "px," + dy + "px) rotate(-4deg)";
-      consoleEl.classList.toggle("drop-ready", overConsole(e));
-    });
-
-    function endDrag(e) {
-      if (!drag) return;
-      var d = drag;
-      drag = null;
-      if (!d.el) return; /* plain click: handled by the click listener */
-      suppressClick = true;
-      setTimeout(function () { suppressClick = false; }, 60);
-      section.classList.remove("dragging");
-      consoleEl.classList.remove("drop-ready");
-
-      if (e.type === "pointerup" && overConsole(e)) {
-        var rect = d.el.getBoundingClientRect();
-        d.el.parentNode.removeChild(d.el);
-        d.btn.classList.remove("lifted");
-        load(d.i, rect);
-      } else {
-        d.el.classList.add("returning");
-        d.el.style.transform = "none";
-        setTimeout(function () {
-          if (d.el.parentNode) d.el.parentNode.removeChild(d.el);
-          d.btn.classList.remove("lifted");
-        }, 260);
-      }
+    } else {
+      dlgVideo.removeAttribute("src");
+      dlgVideo.parentNode.hidden = true;
     }
-    window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
+    dialog.scrollTop = 0;
   }
 
-  /* --- init: empty console, then auto-load the first cartridge on scroll-in --- */
-  try { if (localStorage.getItem("hg-secret-cart")) unlockSecret(true); } catch (e) { /* storage blocked */ }
-  sync(false);
+  function open(i) {
+    hidePreview();
+    fill(i);
+    document.body.classList.add("work-dlg-open");
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function step(d) {
+    var vis = visible();
+    if (!vis.length) return;
+    var pos = vis.indexOf(current);
+    var next = vis[(pos + d + vis.length) % vis.length];
+    if (reduceMotion) { fill(next); return; }
+    dlgBody.classList.add("switching");
+    setTimeout(function () { fill(next); dlgBody.classList.remove("switching"); }, 180);
+  }
+
+  function close() {
+    if (dialog.open && typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  dialog.addEventListener("close", function () {
+    dlgVideo.pause();
+    dlgVideo.removeAttribute("src");
+    dlgVideo.load();
+    document.body.classList.remove("work-dlg-open");
+    /* hand focus back to the row that opened it */
+    if (current >= 0 && items[current]) items[current].querySelector(".work-row").focus({ preventScroll: true });
+  });
+
+  /* click on the dimmed backdrop closes */
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
+  document.getElementById("workDlgClose").addEventListener("click", close);
+  document.getElementById("workDlgPrev").addEventListener("click", function () { step(-1); });
+  document.getElementById("workDlgNext").addEventListener("click", function () { step(1); });
+  dialog.addEventListener("keydown", function (e) {
+    if (e.target === dlgVideo) return; /* arrows seek the video */
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+
+  listEl.addEventListener("click", function (e) {
+    var li = e.target.closest(".work-item");
+    if (li && !li.classList.contains("is-out")) open(parseInt(li.getAttribute("data-i"), 10));
+  });
+
+  /* ---------- init ---------- */
+  applyFilter();
 
   if (reduceMotion || !("IntersectionObserver" in window)) {
     section.classList.add("in");
-    load(0, null, true);
   } else {
     section.classList.add("js-anim");
     var seen = new IntersectionObserver(function (entries) {
@@ -1366,59 +1156,176 @@ updateSkills("software");
         if (!en.isIntersecting) return;
         section.classList.add("in");
         seen.disconnect();
-        later(function () { if (loaded < 0) load(0, null, true); }, 1100);
-        lastActive = Date.now();
-        scheduleDemo(IDLE);
       });
-    }, { threshold: 0.2 });
+    }, { threshold: 0.08 });
     seen.observe(section);
+    /* backup for when the observer can't fire: reveal once the section is on screen */
+    var backup = function () {
+      var r = section.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9 && r.bottom > 0) {
+        section.classList.add("in");
+        window.removeEventListener("scroll", backup);
+      }
+    };
+    window.addEventListener("scroll", backup, { passive: true });
   }
 })();
 
-/* Proof-of-work counters */
+/* Achievements: count-up stats, filters, expandable rows, hover photo */
 (function () {
-  var section = document.getElementById("milestones");
+  var section = document.getElementById("achievements");
   if (!section) return;
-  var nums = section.querySelectorAll(".count[data-count]");
-  if (!nums.length) return;
 
-  function render(el) {
-    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
-    el.textContent = (el.getAttribute("data-prefix") || "") + target + (el.getAttribute("data-suffix") || "");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fineHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 861px)");
+  var list = document.getElementById("achList");
+  var filters = document.getElementById("achFilters");
+  var peek = document.getElementById("achPeek");
+  var peekImg = peek ? peek.querySelector("img") : null;
+  if (!list || !filters) return;
+
+  var items = list.querySelectorAll(".ach-item");
+  var years = list.querySelectorAll(".ach-year");
+
+  /* ---------- filters ---------- */
+  function applyFilter(f) {
+    items.forEach(function (li) {
+      var on = f === "all" || (f === "podium" ? li.classList.contains("is-podium") : li.getAttribute("data-cat") === f);
+      li.classList.toggle("is-out", !on);
+      li.setAttribute("aria-hidden", on ? "false" : "true");
+      var row = li.querySelector(".ach-row");
+      row.tabIndex = on ? 0 : -1;
+      if (!on) setOpen(row, false);
+    });
+    /* hide a year label when none of its events are showing */
+    years.forEach(function (y) {
+      var yr = y.getAttribute("data-year");
+      var any = list.querySelector('.ach-item[data-year="' + yr + '"]:not(.is-out)');
+      y.classList.toggle("is-out", !any);
+    });
+    filters.querySelectorAll(".ach-chip").forEach(function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-f") === f ? "true" : "false");
+    });
   }
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-    nums.forEach(render);
+  filters.addEventListener("click", function (e) {
+    var chip = e.target.closest(".ach-chip");
+    if (chip) applyFilter(chip.getAttribute("data-f"));
+  });
+
+  /* ---------- expand / collapse ---------- */
+  function setOpen(row, open) {
+    row.setAttribute("aria-expanded", open ? "true" : "false");
+    var d = document.getElementById(row.getAttribute("aria-controls"));
+    if (d) d.inert = !open; /* keep links in closed rows out of the tab order */
+  }
+
+  list.querySelectorAll(".ach-row").forEach(function (row) { setOpen(row, false); });
+
+  list.addEventListener("click", function (e) {
+    var row = e.target.closest(".ach-row");
+    if (!row) return;
+    var open = row.getAttribute("aria-expanded") !== "true";
+    setOpen(row, open);
+    if (open) hidePeek(); /* the photo is now inline */
+  });
+
+  /* ---------- floating photo on hover (desktop) ---------- */
+  var shown = false, tx = 0, ty = 0, cx = 0, cy = 0, raf = false, activeLi = null;
+
+  function place() {
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var x = cx + 26, y = cy - h / 2;
+    if (x + w > window.innerWidth - 16) x = cx - w - 26;
+    y = Math.max(16, Math.min(window.innerHeight - h - 16, y));
+    peek.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+  }
+
+  function loop() {
+    var k = reduceMotion ? 1 : 0.18;
+    cx += (tx - cx) * k;
+    cy += (ty - cy) * k;
+    place();
+    if (shown && (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3)) requestAnimationFrame(loop);
+    else raf = false;
+  }
+
+  function setActive(li) {
+    if (li === activeLi) return;
+    if (activeLi) activeLi.classList.remove("active");
+    activeLi = li;
+    if (li) li.classList.add("active");
+    list.classList.toggle("hovering", !!li);
+  }
+
+  function hidePeek() {
+    shown = false;
+    if (peek) peek.classList.remove("show");
+  }
+
+  if (peek) {
+    list.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse" || !fineHover.matches) return;
+      tx = e.clientX; ty = e.clientY;
+      var row = e.target.closest(".ach-row");
+      var li = row ? row.closest(".ach-item") : null;
+      setActive(li && !li.classList.contains("is-out") ? li : null);
+      /* no floating photo for an open row: its photo is already showing */
+      if (!row || row.getAttribute("aria-expanded") === "true") { hidePeek(); return; }
+      var src = row.getAttribute("data-img");
+      if (src && peekImg.getAttribute("src") !== src) peekImg.src = src;
+      if (!shown) { shown = true; cx = tx; cy = ty; place(); peek.classList.add("show"); }
+      if (!raf) { raf = true; requestAnimationFrame(loop); }
+    });
+    list.addEventListener("pointerleave", function () { hidePeek(); setActive(null); });
+    window.addEventListener("scroll", function () { if (shown && !list.matches(":hover")) hidePeek(); }, { passive: true });
+  }
+
+  /* ---------- count-up stats + entrance ---------- */
+  var counts = section.querySelectorAll(".ach-count[data-count]");
+
+  function fmt(el, v) {
+    return (el.getAttribute("data-prefix") || "") + v + (el.getAttribute("data-suffix") || "");
+  }
+
+  function countUp() {
+    if (reduceMotion) return; /* the final numbers are already in the HTML */
+    var t0 = null, dur = 1400;
+    counts.forEach(function (el) { el.textContent = fmt(el, 0); });
+    function tick(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      counts.forEach(function (el) {
+        el.textContent = fmt(el, Math.round(parseInt(el.getAttribute("data-count"), 10) * e));
+      });
+      if (k < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    section.classList.add("in");
     return;
   }
-
-  var done = false;
+  section.classList.add("js-anim");
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    section.classList.add("in");
+    countUp();
+    window.removeEventListener("scroll", backup);
+  }
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting || done) return;
-      done = true;
-      var t0 = null, dur = 1400;
-      nums.forEach(function (el) {
-        var target = parseInt(el.getAttribute("data-count"), 10) || 0;
-        var pre = el.getAttribute("data-prefix") || "";
-        var suf = el.getAttribute("data-suffix") || "";
-        el.textContent = pre + "0" + suf;
-      });
-      function tick(t) {
-        if (!t0) t0 = t;
-        var k = Math.min(1, (t - t0) / dur);
-        var eased = 1 - Math.pow(1 - k, 3);
-        nums.forEach(function (el) {
-          var target = parseInt(el.getAttribute("data-count"), 10) || 0;
-          el.textContent = (el.getAttribute("data-prefix") || "") + Math.round(target * eased) + (el.getAttribute("data-suffix") || "");
-        });
-        if (k < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-      io.disconnect();
-    });
-  }, { threshold: 0.3 });
-  io.observe(section);
+    entries.forEach(function (en) { if (en.isIntersecting) { start(); io.disconnect(); } });
+  }, { threshold: 0.12 });
+  io.observe(section.querySelector(".ach-stats"));
+  /* backup for when the observer can't fire */
+  function backup() {
+    var r = section.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.8 && r.bottom > 0) start();
+  }
+  window.addEventListener("scroll", backup, { passive: true });
 })();
 
 /* Splash — console boot sequence then HARSH, once per session, 2.4s, load-gated */
@@ -1495,7 +1402,7 @@ updateSkills("software");
 (function () {
   var links = document.querySelectorAll('.nav-links a, .mobile-menu-links a');
   if (!links.length || !("IntersectionObserver" in window)) return;
-  var ids = ["projects", "skills", "experience", "milestones", "contact"];
+  var ids = ["projects", "skills", "achievements", "contact"];
   var sections = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
   var visible = {};
 
@@ -1572,14 +1479,69 @@ updateSkills("software");
     + group("A typical day in my life", routine);
 })();
 
+/* Contact: live Mumbai time + copy email */
+(function () {
+  var timeEl = document.getElementById("ctaTime");
+  if (timeEl && window.Intl && Intl.DateTimeFormat) {
+    var fmt;
+    try {
+      fmt = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+    } catch (e) { fmt = null; }
+    if (fmt) {
+      var tick = function () { timeEl.textContent = "Mumbai, India · " + fmt.format(new Date()).toUpperCase() + " IST"; };
+      tick();
+      setInterval(tick, 30000);
+    }
+  }
+
+  var btn = document.getElementById("ctaCopy");
+  var label = document.getElementById("ctaCopyLabel");
+  if (!btn || !label) return;
+  var email = btn.getAttribute("data-email");
+  var timer = null;
+
+  function done(ok) {
+    btn.classList.toggle("copied", ok);
+    label.textContent = ok ? "Copied ✓" : "Press Ctrl+C";
+    btn.setAttribute("aria-label", ok ? "Email address copied" : "Copy email address");
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      btn.classList.remove("copied");
+      label.textContent = "Copy";
+      btn.setAttribute("aria-label", "Copy email address");
+    }, 2200);
+  }
+
+  function fallback() {
+    /* older browsers / non-secure pages: select the text and use execCommand */
+    var ta = document.createElement("textarea");
+    ta.value = email;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  btn.addEventListener("click", function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(email).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+
 /* Consistent scroll-reveal across sections */
 (function () {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
   var sel = [
     ".skills-main-title", ".skills-top-buttons",
-    ".experience-zigzag-heading", ".exp-sec-sub", ".exp-group-title", ".arch-filters",
-    ".milestones-new-heading", ".proof-sub", ".impact-tile", ".proof-group-title", ".leader-spotlight", ".fame-marquee",
-    ".contact-top-bar", ".final-contact-left", ".final-contact-right",
+    ".cta-top", ".cta-main", ".cta-foot",
     ".pm-group"
   ].join(",");
   var items = document.querySelectorAll(sel);

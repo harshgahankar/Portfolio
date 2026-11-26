@@ -5,10 +5,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Harsh Gahankar | Portfolio</title>
-  <meta name="description" content="Harsh Gahankar — Computer Engineering student, web designer and UI/UX creator. 5 hackathon podiums, Top 10 of 500+ teams, projects across web, AI and design." />
+  <meta name="description" content="Harsh Gahankar — Computer Engineering student, software engineer and UI/UX creator. 5 hackathon podiums, Top 10 of 500+ teams, projects across web, AI and design." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Harsh Gahankar | Portfolio" />
-  <meta property="og:description" content="Web designer & UI/UX creator — projects, hackathon podiums and proof of work." />
+  <meta property="og:description" content="Software engineer & UI/UX creator — projects, hackathon podiums and achievements." />
   <meta property="og:image" content="assets/myself.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b0b0f" />
@@ -25,7 +25,7 @@
       <div class="splash-log">
         <p style="--l:0">HG SYSTEM v1.0</p>
         <p style="--l:1">MEMORY CHECK .......... <b>OK</b></p>
-        <p style="--l:2">LOADING 10 CARTRIDGES .<b>OK</b></p>
+        <p style="--l:2">LOADING 10 PROJECTS ...<b>OK</b></p>
         <p style="--l:3">PLAYER 1 READY<i></i></p>
       </div>
       <div class="splash-word">
@@ -43,8 +43,7 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#projects">PROJECTS</a>
       <a href="#skills">SKILLS</a>
-      <a href="#experience">EXPERIENCE</a>
-      <a href="#milestones">ACHIEVEMENTS</a>
+      <a href="#achievements">ACHIEVEMENTS</a>
       <a href="#contact">CONTACT</a>
     </nav>
 
@@ -60,9 +59,8 @@
     <nav class="mobile-menu-links" aria-label="Mobile">
       <a href="#projects"><i>01</i>PROJECTS</a>
       <a href="#skills"><i>02</i>SKILLS</a>
-      <a href="#experience"><i>03</i>EXPERIENCE</a>
-      <a href="#milestones"><i>04</i>ACHIEVEMENTS</a>
-      <a href="#contact"><i>05</i>CONTACT</a>
+      <a href="#achievements"><i>03</i>ACHIEVEMENTS</a>
+      <a href="#contact"><i>04</i>CONTACT</a>
     </nav>
     <a href="assets/Harsh-Gahankar-Resume.pdf" download class="mobile-menu-resume">DOWNLOAD RESUME ↓</a>
   </div>
@@ -81,7 +79,7 @@
     <div class="hero-left">
       <p class="hero-hi">HI I AM</p>
       <h1 class="hero-name">HARSH<br />GAHANKAR</h1>
-      <p class="hero-role">Web Designer &<br />UIUX Creator</p>
+      <p class="hero-role">Software Engineer &amp;<br />UI/UX Creator</p>
       <p class="hero-desc">
         I AM A COMPUTER ENGINEERING STUDENT PASSIONATE ABOUT BUILDING
         USEFUL DIGITAL PRODUCTS, CREATIVE INTERFACES, AND AI-POWERED
@@ -98,6 +96,481 @@
       <span class="hero-sparkle">✦</span>
       <p>turning ideas<br />into powerful<br />digital experiences</p>
     </div>
+  </section>
+
+  <div class="section-rule-wrap" aria-hidden="true"><div class="section-rule"></div></div>
+
+  <!-- PROJECTS SECTION — INDEX LIST WITH HOVER VIDEO PREVIEW -->
+  <section class="work-section" id="projects">
+    <div class="work-grid-bg" aria-hidden="true"></div>
+
+    <header class="work-header">
+      <div class="work-head-left">
+        <p class="work-eyebrow"><span></span>MY WORK — SELECTED PROJECTS</p>
+        <h2 class="work-title">SELECTED<br /><em>WORK</em></h2>
+      </div>
+      <div class="work-head-right">
+        <p class="work-sub">Products across AI, web and computer vision — shipped at hackathons, in teams, and on my own.</p>
+        <p class="work-count" id="workCount" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <div class="work-filters" id="workFilters" role="group" aria-label="Filter projects"></div>
+
+    <div class="work-list-head" aria-hidden="true">
+      <span>No.</span><span>Project</span><span>Category</span><span>Stack</span><span>Status</span><span></span>
+    </div>
+    <ol class="work-list" id="workList"></ol>
+
+    <p class="work-hint">
+      <span class="work-hint-desk">Hover a project to preview it · click to open the case study</span>
+      <span class="work-hint-touch">Tap a project to open the case study</span>
+    </p>
+
+    <!-- floating preview that follows the cursor (desktop) -->
+    <div class="work-preview" id="workPreview" aria-hidden="true">
+      <img class="work-preview-img" id="workPreviewImg" alt="" />
+      <video class="work-preview-video" id="workPreviewVideo" loop playsinline preload="none" disablepictureinpicture></video>
+      <span class="work-preview-tag"><b></b>View case study</span>
+    </div>
+
+    <!-- case study -->
+    <dialog class="work-dialog" id="workDialog" aria-labelledby="workDlgTitle">
+      <div class="work-dlg-top">
+        <span class="work-dlg-count" id="workDlgCount"></span>
+        <div class="work-dlg-nav">
+          <button type="button" id="workDlgPrev" aria-label="Previous project">←</button>
+          <button type="button" id="workDlgNext" aria-label="Next project">→</button>
+          <button type="button" id="workDlgClose" class="work-dlg-close" aria-label="Close case study">✕</button>
+        </div>
+      </div>
+      <div class="work-dlg-body" id="workDlgBody">
+        <div class="work-dlg-media">
+          <video id="workDlgVideo" loop playsinline controls preload="none"></video>
+        </div>
+        <div class="work-dlg-info" id="workDlgInfo"></div>
+      </div>
+    </dialog>
+  </section>
+
+  <div class="section-rule-wrap" aria-hidden="true"><div class="section-rule"></div></div>
+
+  <!-- SKILLS SECTION -->
+  <section class="skills-filter-section" id="skills">
+
+    <div class="skills-grid-bg-new"></div>
+
+    <div class="skills-top-buttons">
+      <button class="skills-filter-btn active" data-filter="software">SOFTWARE</button>
+      <button class="skills-filter-btn design-btn" data-filter="design">DESIGNING</button>
+    </div>
+
+    <h2 class="skills-main-title">SKILLS</h2>
+
+    <div class="skills-bubbles-area">
+
+      <!-- SOFTWARE SKILLS -->
+      <div class="skill-bubble-new software-skill bubble-html">
+        <img loading="lazy" src="assets/html.webp" alt="HTML">
+        <span>HTML</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-css">
+        <img loading="lazy" src="assets/css.webp" alt="CSS">
+        <span>CSS</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-js">
+        <img loading="lazy" src="assets/javascript.webp" alt="JavaScript">
+        <span>JavaScript</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-react">
+        <img loading="lazy" src="assets/react.webp" alt="ReactJS">
+        <span>ReactJS</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-tailwind">
+        <img loading="lazy" src="assets/tailwind.webp" alt="Tailwind CSS">
+        <span>Tailwind CSS</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-sql">
+        <img loading="lazy" src="assets/sql.webp" alt="SQL">
+        <span>SQL</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-python">
+        <img loading="lazy" src="assets/python.webp" alt="Python">
+        <span>Python</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-java">
+        <img loading="lazy" src="assets/java.webp" alt="Java">
+        <span>Java</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-flutter">
+        <img loading="lazy" src="assets/flutter.webp" alt="Flutter">
+        <span>Flutter</span>
+      </div>
+
+      <div class="skill-bubble-new software-skill bubble-cpp">
+        <img loading="lazy" src="assets/cpp.webp" alt="C/C++">
+        <span>C / C++</span>
+      </div>
+
+      <!-- DESIGNING SKILLS -->
+      <div class="skill-bubble-new design-skill bubble-figma">
+        <img loading="lazy" src="assets/figma.webp" alt="Figma">
+        <span>Figma</span>
+      </div>
+
+      <div class="skill-bubble-new design-skill bubble-canva">
+        <img loading="lazy" src="assets/canva.webp" alt="Canva">
+        <span>Canva</span>
+      </div>
+
+      <div class="skill-bubble-new design-skill bubble-photoshop">
+        <img loading="lazy" src="assets/photoshop.webp" alt="Photoshop">
+        <span>Photoshop</span>
+      </div>
+
+      <div class="skill-bubble-new design-skill bubble-alight">
+        <img loading="lazy" src="assets/alightmotion.webp" alt="Alight Motion">
+        <span>Alight Motion</span>
+      </div>
+
+      <div class="skill-bubble-new design-skill bubble-kinemaster">
+        <img loading="lazy" src="assets/kinemaster.webp" alt="Kinemaster">
+        <span>Kinemaster</span>
+      </div>
+
+    </div>
+
+  </section>
+
+  <div class="section-rule-wrap" aria-hidden="true"><div class="section-rule"></div></div>
+
+  <!-- ACHIEVEMENTS — stats, leadership and one timeline (replaces Experience + Proof of Work) -->
+  <section class="ach-section" id="achievements">
+    <div class="ach-grid-bg" aria-hidden="true"></div>
+
+    <header class="ach-header">
+      <div>
+        <p class="ach-eyebrow"><span></span>ACHIEVEMENTS — HACKATHONS &amp; COMPETITIONS</p>
+        <h2 class="ach-title">TRACK<br /><em>RECORD</em></h2>
+      </div>
+      <p class="ach-sub">12 hackathons and competitions since September 2025 — 5 podium finishes, a national leadership award, and teams of up to 13.</p>
+    </header>
+
+    <!-- STATS -->
+    <dl class="ach-stats">
+      <div class="ach-stat">
+        <dt>Podium finishes</dt>
+        <dd><span class="ach-count" data-count="5">5</span></dd>
+      </div>
+      <div class="ach-stat">
+        <dt>Grants &amp; prize money</dt>
+        <dd><span class="ach-count" data-count="26" data-prefix="₹" data-suffix="K+">₹26K+</span></dd>
+      </div>
+      <div class="ach-stat">
+        <dt>Teams competed against</dt>
+        <dd><span class="ach-count" data-count="500" data-suffix="+">500+</span></dd>
+      </div>
+      <div class="ach-stat">
+        <dt>Largest team built with</dt>
+        <dd><span class="ach-count" data-count="13">13</span></dd>
+      </div>
+    </dl>
+
+    <!-- LEADERSHIP -->
+    <article class="ach-lead">
+      <div class="ach-lead-photo">
+        <img src="assets/IUCEEaward26.webp" alt="Receiving the Best Student Chapter Award at ICTIEE 2026" loading="lazy" />
+      </div>
+      <div class="ach-lead-body">
+        <p class="ach-lead-eyebrow"><b>★</b> Leadership · National stage</p>
+        <h3>Best Student Chapter Award</h3>
+        <p class="ach-lead-meta">ICTIEE 2026 · Bangalore · Jan 2026</p>
+        <p class="ach-lead-desc">Represented the SAKEC IUCEE Student Chapter as a Student Officer, leading initiatives that grew student engagement and technical excellence.</p>
+        <div class="ach-tags"><span>Leadership</span><span>Community</span><span>Student Officer</span></div>
+      </div>
+    </article>
+
+    <!-- TIMELINE -->
+    <div class="ach-bar">
+      <h3 class="ach-bar-title">Every event</h3>
+      <div class="ach-filters" id="achFilters" role="group" aria-label="Filter events">
+        <button type="button" class="ach-chip" data-f="all" aria-pressed="true">All <sup>12</sup></button>
+        <button type="button" class="ach-chip" data-f="podium" aria-pressed="false">Podiums <sup>05</sup></button>
+        <button type="button" class="ach-chip" data-f="hackathon" aria-pressed="false">Hackathons <sup>07</sup></button>
+        <button type="button" class="ach-chip" data-f="competition" aria-pressed="false">Competitions <sup>05</sup></button>
+      </div>
+    </div>
+
+    <ol class="ach-list" id="achList">
+
+      <li class="ach-year" data-year="2026">2026</li>
+
+      <li class="ach-item is-podium" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-aether" data-img="assets/Aether2026.webp">
+            <span class="ach-date">30 Sep – 1 Oct</span>
+            <span class="ach-name">Aether HackConquest<small>TCET · 36-hour virtual hackathon</small></span>
+            <span class="ach-result silver"><b></b>1st Runner-up</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-aether">
+            <div class="ach-detail-in">
+              <img src="assets/Aether2026.webp" alt="Aether HackConquest 2026" loading="lazy" />
+              <div>
+                <p>Real-time computer vision for public safety, tested on real datasets and live camera feeds — this became <a href="#projects">Civic Eye</a>.</p>
+                <div class="ach-tags"><span>OpenCV</span><span>YOLO</span><span>36 hrs</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item is-podium" data-cat="competition" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-eureka" data-img="assets/Eureka2026.webp">
+            <span class="ach-date">25 Aug</span>
+            <span class="ach-name">Eureka 2026<small>SAKEC · Start-up competition</small></span>
+            <span class="ach-result gold"><b></b>1st Prize</span>
+            <span class="ach-kind">Competition</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-eureka">
+            <div class="ach-detail-in">
+              <img src="assets/Eureka2026.webp" alt="Eureka 2026" loading="lazy" />
+              <div>
+                <p>Won with AIRA — a compact, plug-and-play air purification and cooling system. Showcased it and pitched to investors.</p>
+                <div class="ach-tags"><span>Start-up</span><span>Innovation</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-hackmatrix" data-img="assets/HackMatrix.jpg">
+            <span class="ach-date">9 Aug</span>
+            <span class="ach-name">HackMatrix IEEE 2026<small>MIT Gwalior · 24-hour hackathon</small></span>
+            <span class="ach-result plain">24-hr build</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-hackmatrix">
+            <div class="ach-detail-in">
+              <img src="assets/HackMatrix.jpg" alt="HackMatrix IEEE 2026" loading="lazy" />
+              <div>
+                <p>A healthcare app for rural India, shaped with input from real doctors.</p>
+                <div class="ach-tags"><span>HealthCare</span><span>AI/ML</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="competition" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-sdi" data-img="assets/SDI.webp">
+            <span class="ach-date">Nov 2025 – Jun</span>
+            <span class="ach-name">Solar Decathlon India<small>Residential cooling retrofit · team of 13</small></span>
+            <span class="ach-result outline">₹25K grant</span>
+            <span class="ach-kind">Competition</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-sdi">
+            <div class="ach-detail-in">
+              <img src="assets/SDI.webp" alt="Solar Decathlon India 2026" loading="lazy" />
+              <div>
+                <p>Cleared D1 and qualified for D2 with a compact thermoelectric cooling &amp; air purification system.</p>
+                <div class="ach-tags"><span>Sustainable</span><span>Thermoelectric</span><span>Team of 13</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-microsoft" data-img="assets/Mircrosoft26.webp">
+            <span class="ach-date">1–2 May</span>
+            <span class="ach-name">Microsoft × Shikunj Agentic AI Hackathon<small>JIT Indore · 30-hour hackathon · team of 4</small></span>
+            <span class="ach-result outline">Top 10 of 500+</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-microsoft">
+            <div class="ach-detail-in">
+              <img src="assets/Mircrosoft26.webp" alt="Microsoft x Shikunj Agentic AI Hackathon" loading="lazy" />
+              <div>
+                <p>A cybersecurity awareness platform — <a href="#projects">CyberResQ</a>. Top 10 of 500+ teams and qualified for the pitching round.</p>
+                <div class="ach-tags"><span>Agentic AI</span><span>Microsoft</span><span>Cyber safety</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item is-podium" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-pixels" data-img="assets/Pixel26.webp">
+            <span class="ach-date">22 Apr</span>
+            <span class="ach-name">Pixels UI/UX 2026<small>SIES · 2-hour solo design sprint</small></span>
+            <span class="ach-result silver"><b></b>2nd of 30</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-pixels">
+            <div class="ach-detail-in">
+              <img src="assets/Pixel26.webp" alt="Pixels UI/UX Challenge 2026" loading="lazy" />
+              <div>
+                <p>An emergency-response app UI designed from scratch, solo, in two hours.</p>
+                <div class="ach-tags"><span>UI/UX</span><span>Solo</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item is-podium" data-cat="competition" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-ideathon" data-img="assets/Ideathon26.webp">
+            <span class="ach-date">19 Apr</span>
+            <span class="ach-name">Ideathon 2026<small>Fr. Agnel · Project showcase</small></span>
+            <span class="ach-result silver"><b></b>2nd Prize</span>
+            <span class="ach-kind">Competition</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-ideathon">
+            <div class="ach-detail-in">
+              <img src="assets/Ideathon26.webp" alt="Ideathon 2026" loading="lazy" />
+              <div>
+                <p>2nd prize (₹1K) for a sustainability-focused solution at a project showcase competition.</p>
+                <div class="ach-tags"><span>Showcase</span><span>Hardware</span><span>Sustainable</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item is-podium" data-cat="competition" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-tantravihar" data-img="assets/Tantavihar26.webp">
+            <span class="ach-date">11 Apr</span>
+            <span class="ach-name">Tantravihar 2026<small>Vidyalankar Institute of Technology · Project showcase</small></span>
+            <span class="ach-result gold"><b></b>1st Prize</span>
+            <span class="ach-kind">Competition</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-tantravihar">
+            <div class="ach-detail-in">
+              <img src="assets/Tantavihar26.webp" alt="Tantravihar 2026" loading="lazy" />
+              <div>
+                <p>1st prize in the sustainable category for a project showcase build.</p>
+                <div class="ach-tags"><span>Showcase</span><span>Hardware</span><span>Sustainable</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-hackfusion" data-img="assets/Hackfusion26.webp">
+            <span class="ach-date">8 Feb</span>
+            <span class="ach-name">HackFusion 2026<small>SPIT × UMIT</small></span>
+            <span class="ach-result outline">Top teams</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-hackfusion">
+            <div class="ach-detail-in">
+              <img src="assets/Hackfusion26.webp" alt="HackFusion 2026" loading="lazy" />
+              <div>
+                <p>Built <a href="#projects">SiteOps</a> — smart construction-site management with geofencing, face recognition and wage tracking.</p>
+                <div class="ach-tags"><span>SiteOps</span><span>IoT</span><span>Geofencing</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="hackathon" data-year="2026">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-technova" data-img="assets/Technova26.webp">
+            <span class="ach-date">17 Jan</span>
+            <span class="ach-name">Technova 2026<small>St Xavier's Technical Institute · 24-hour hackathon</small></span>
+            <span class="ach-result plain">First app build</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-technova">
+            <div class="ach-detail-in">
+              <img src="assets/Technova26.webp" alt="Technova 2026" loading="lazy" />
+              <div>
+                <p>A women's-safety SOS app prototype — my first ever app build.</p>
+                <div class="ach-tags"><span>Women's safety</span><span>App</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-year" data-year="2025">2025</li>
+
+      <li class="ach-item" data-cat="competition" data-year="2025">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-avhishkar" data-img="assets/Avhishkar25.webp">
+            <span class="ach-date">9 Dec</span>
+            <span class="ach-name">Avhishkar 2025<small>A. P. Shah Institute of Technology</small></span>
+            <span class="ach-result outline">Pitching round</span>
+            <span class="ach-kind">Competition</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-avhishkar">
+            <div class="ach-detail-in">
+              <img src="assets/Avhishkar25.webp" alt="Avhishkar 2025" loading="lazy" />
+              <div>
+                <p>A gamified-AI platform for sustainable farming (Agriculture &amp; Animal Husbandry). Selected to pitch to judges.</p>
+                <div class="ach-tags"><span>Showcase</span><span>Sustainable</span><span>AI</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="ach-item" data-cat="hackathon" data-year="2025">
+        <div class="ach-inner">
+          <button type="button" class="ach-row" aria-expanded="false" aria-controls="ach-sih" data-img="assets/SIH25-26.webp">
+            <span class="ach-date">28 Sep</span>
+            <span class="ach-name">Smart India Hackathon 2025</span>
+            <span class="ach-result plain">Prototype</span>
+            <span class="ach-kind">Hackathon</span>
+            <span class="ach-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ach-detail" id="ach-sih">
+            <div class="ach-detail-in">
+              <img src="assets/SIH25-26.webp" alt="Smart India Hackathon 2025" loading="lazy" />
+              <div>
+                <p>A gamified AI platform promoting sustainable farming practices across India.</p>
+                <div class="ach-tags"><span>Sustainable</span><span>AI</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+    </ol>
+
+    <!-- floating photo that follows the cursor over the list (desktop) -->
+    <div class="ach-peek" id="achPeek" aria-hidden="true"><img alt="" /></div>
   </section>
 
   <!-- EXPLORE PERSONALITY SECTION -->
@@ -286,532 +759,6 @@
 
   <div class="orange-marquee">
     <div class="marquee-track">
-      Had Fun Knowing Me !&nbsp;&nbsp;&nbsp; Had Fun Knowing Me !&nbsp;&nbsp;&nbsp; Had Fun Knowing Me
-      !&nbsp;&nbsp;&nbsp;
-      Had Fun Knowing Me !&nbsp;&nbsp;&nbsp; Had Fun Knowing Me !&nbsp;&nbsp;&nbsp; Had Fun Knowing Me
-      !&nbsp;&nbsp;&nbsp;
-    </div>
-  </div>
-
-  <!-- PROJECTS SECTION — CARTRIDGE CONSOLE -->
-  <section class="cart-section" id="projects">
-    <div class="cart-grid-bg" aria-hidden="true"></div>
-
-    <header class="cart-header">
-      <p class="cart-eyebrow"><span></span>MY WORK — SELECTED PROJECTS</p>
-      <h2 class="cart-title">PICK A<br /><em>CARTRIDGE</em></h2>
-      <p class="cart-sub">Ten builds on the shelf. Load one into the console to see what it does.</p>
-    </header>
-
-    <div class="cart-shelf-wrap">
-      <div class="cart-shelf" id="cartShelf" role="group" aria-label="Project cartridges"></div>
-      <div class="cart-plank" aria-hidden="true"></div>
-      <p class="cart-hint">
-        <span class="cart-hint-desk">✳ Click a cartridge — or drag it into the console.</span>
-        <span class="cart-hint-touch">✳ Tap a cartridge to load it.</span>
-      </p>
-      <p class="cart-toast" id="cartToast" role="status"></p>
-    </div>
-
-    <div class="cart-layout">
-      <div class="cart-console" id="cartConsole">
-        <div class="cart-dock" id="cartDock" aria-hidden="true">
-          <div class="cart-dock-cart" id="cartDockCart"></div>
-        </div>
-
-        <div class="cart-body">
-          <div class="cart-slot" aria-hidden="true"></div>
-
-          <div class="cart-screen" id="cartScreen" data-state="idle">
-            <div class="cart-play">
-              <img class="cart-play-bg" id="cartScreenBg" alt="" aria-hidden="true" />
-              <div class="cart-art"><img id="cartScreenImg" alt="" /></div>
-              <video class="cart-video" id="cartVideo" loop playsinline preload="none" disablepictureinpicture></video>
-              <div class="cart-play-txt">
-                <span id="cartHudStatus"></span>
-                <p class="cart-play-name" id="cartHudName"></p>
-                <p class="cart-play-desc" id="cartHudDesc"></p>
-                <a class="cart-press" id="cartPress" target="_blank" rel="noopener noreferrer">▶ PRESS START</a>
-              </div>
-            </div>
-            <div class="cart-boot" aria-hidden="true">
-              <p id="cartBootName">LOADING</p>
-              <div class="cart-boot-bar"><span></span></div>
-            </div>
-            <div class="cart-idle" aria-hidden="true">
-              <p><b>NO CARTRIDGE</b></p>
-              <p>Pick one from the shelf</p>
-            </div>
-            <span class="cart-demo" aria-hidden="true">DEMO</span>
-            <div class="cart-scan" aria-hidden="true"></div>
-          </div>
-
-          <div class="cart-deck">
-            <div class="cart-dpad">
-              <button id="cartPrev" type="button" aria-label="Previous project">◀</button>
-              <button id="cartNext" type="button" aria-label="Next project">▶</button>
-            </div>
-            <p class="cart-readout" id="cartReadout"></p>
-            <div class="cart-actions">
-              <button class="cart-eject cart-sound" id="cartSound" type="button" aria-pressed="true" aria-label="Turn sound off">♪ ON</button>
-              <button class="cart-eject" id="cartEject" type="button">EJECT</button>
-              <a class="cart-start" id="cartStart" target="_blank" rel="noopener noreferrer" aria-disabled="true">START</a>
-            </div>
-          </div>
-          <p class="cart-keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> BROWSE <kbd>ENTER</kbd> LOAD <kbd>ESC</kbd> EJECT</p>
-        </div>
-      </div>
-
-      <aside class="cart-panel" aria-label="Loaded project details">
-        <div class="cart-panel-top">
-          <span class="cart-panel-tag">PROJECT FILE</span>
-          <span class="cart-count" id="cartCount"></span>
-        </div>
-        <div class="cart-panel-body" id="cartPanelBody" aria-live="polite"></div>
-      </aside>
-    </div>
-  </section>
-
-  <div class="orange-marquee">
-    <div class="marquee-track">
-      My Creative Side !&nbsp;&nbsp;&nbsp; My Creative Side !&nbsp;&nbsp;&nbsp; My Creative Side 
-      !&nbsp;&nbsp;&nbsp;
-      My Creative Side !&nbsp;&nbsp;&nbsp; My Creative Side !&nbsp;&nbsp;&nbsp; My Creative Side 
-      !&nbsp;&nbsp;&nbsp;
-    </div>
-  </div>
-
-  <!-- SKILLS SECTION -->
-  <section class="skills-filter-section" id="skills">
-
-    <div class="skills-grid-bg-new"></div>
-
-    <div class="skills-top-buttons">
-      <button class="skills-filter-btn active" data-filter="software">SOFTWARE</button>
-      <button class="skills-filter-btn design-btn" data-filter="design">DESIGNING</button>
-    </div>
-
-    <h2 class="skills-main-title">SKILLS</h2>
-
-    <div class="skills-bubbles-area">
-
-      <!-- SOFTWARE SKILLS -->
-      <div class="skill-bubble-new software-skill bubble-html">
-        <img loading="lazy" src="assets/html.webp" alt="HTML">
-        <span>HTML</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-css">
-        <img loading="lazy" src="assets/css.webp" alt="CSS">
-        <span>CSS</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-js">
-        <img loading="lazy" src="assets/javascript.webp" alt="JavaScript">
-        <span>JavaScript</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-react">
-        <img loading="lazy" src="assets/react.webp" alt="ReactJS">
-        <span>ReactJS</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-tailwind">
-        <img loading="lazy" src="assets/tailwind.webp" alt="Tailwind CSS">
-        <span>Tailwind CSS</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-sql">
-        <img loading="lazy" src="assets/sql.webp" alt="SQL">
-        <span>SQL</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-python">
-        <img loading="lazy" src="assets/python.webp" alt="Python">
-        <span>Python</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-java">
-        <img loading="lazy" src="assets/java.webp" alt="Java">
-        <span>Java</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-flutter">
-        <img loading="lazy" src="assets/flutter.webp" alt="Flutter">
-        <span>Flutter</span>
-      </div>
-
-      <div class="skill-bubble-new software-skill bubble-cpp">
-        <img loading="lazy" src="assets/cpp.webp" alt="C/C++">
-        <span>C / C++</span>
-      </div>
-
-      <!-- DESIGNING SKILLS -->
-      <div class="skill-bubble-new design-skill bubble-figma">
-        <img loading="lazy" src="assets/figma.webp" alt="Figma">
-        <span>Figma</span>
-      </div>
-
-      <div class="skill-bubble-new design-skill bubble-canva">
-        <img loading="lazy" src="assets/canva.webp" alt="Canva">
-        <span>Canva</span>
-      </div>
-
-      <div class="skill-bubble-new design-skill bubble-photoshop">
-        <img loading="lazy" src="assets/photoshop.webp" alt="Photoshop">
-        <span>Photoshop</span>
-      </div>
-
-      <div class="skill-bubble-new design-skill bubble-alight">
-        <img loading="lazy" src="assets/alightmotion.webp" alt="Alight Motion">
-        <span>Alight Motion</span>
-      </div>
-
-      <div class="skill-bubble-new design-skill bubble-kinemaster">
-        <img loading="lazy" src="assets/kinemaster.webp" alt="Kinemaster">
-        <span>Kinemaster</span>
-      </div>
-
-    </div>
-
-  </section>
-
-  <div class="orange-marquee">
-    <div class="marquee-track">
-      Nice Bubbles Right ?&nbsp;&nbsp;&nbsp; Nice Bubbles Right ?&nbsp;&nbsp;&nbsp; Nice Bubbles Right 
-      ?&nbsp;&nbsp;&nbsp;
-      Nice Bubbles Right ?&nbsp;&nbsp;&nbsp; Nice Bubbles Right ?&nbsp;&nbsp;&nbsp; Nice Bubbles Right 
-      ?&nbsp;&nbsp;&nbsp;
-    </div>
-  </div>
-
-  <!-- EXPERIENCE SECTION -->
-  <section class="experience-zigzag-section" id="experience">
-
-    <h2 class="experience-zigzag-heading">
-      EXP<span>ERI</span>ENCE
-    </h2>
-
-    <p class="exp-sec-sub">5 PODIUMS · 12 EVENTS AND COUNTING</p>
-
-    <h3 class="exp-group-title"><span>🏆</span> Podiums</h3>
-
-    <div class="podium-grid">
-
-      <article class="podium-card podium-wide rank-1">
-        <div class="podium-photo">
-          <img src="assets/Eureka2026.webp" alt="Eureka 2026" loading="lazy" />
-          <span class="podium-rank">🏆 1ST PRIZE</span>
-        </div>
-        <div class="podium-body">
-          <p class="podium-date">25 AUG 2026 · SAKEC</p>
-          <h3>EUREKA 2026</h3>
-          <p class="podium-desc">Won with AIRA — a compact, plug-and-play air purification and cooling system. Showcased it and pitched to investors.</p>
-          <div class="podium-tags"><span>Competition</span><span>Start-Up</span><span>Innovation</span></div>
-        </div>
-      </article>
-
-      <article class="podium-card podium-wide rank-1">
-        <div class="podium-photo">
-          <img src="assets/Tantavihar26.webp" alt="Tantravihar 2026" loading="lazy" />
-          <span class="podium-rank">🏆 1ST PRIZE</span>
-        </div>
-        <div class="podium-body">
-          <p class="podium-date">11 APR 2026 · VIDYALANKAR INSTITUTE OF TECHNOLOGY</p>
-          <h3>TANTRAVIHAR 2026</h3>
-          <p class="podium-desc">1st prize in the sustainable category for a project showcase build.</p>
-          <div class="podium-tags"><span>Showcase</span><span>Hardware</span><span>Sustainable</span></div>
-        </div>
-      </article>
-
-      <article class="podium-card rank-2">
-        <div class="podium-photo">
-          <img src="assets/Aether2026.webp" alt="Aether HackConquest 2026" loading="lazy" />
-          <span class="podium-rank">🥈 RUNNER-UP</span>
-        </div>
-        <div class="podium-body">
-          <p class="podium-date">30 SEPT – 1 OCT 2026 · TCET</p>
-          <h3>AETHER HACKCONQUEST</h3>
-          <p class="podium-desc">1st Runner-up at a 36-hour virtual hackathon — real-time computer vision for public safety, tested on real datasets and live camera feeds.</p>
-          <div class="podium-tags"><span>Hackathon</span><span>OpenCV</span><span>36hrs</span></div>
-        </div>
-      </article>
-
-      <article class="podium-card rank-2">
-        <div class="podium-photo">
-          <img src="assets/Pixel26.webp" alt="Pixels UI UX Challenge 2026" loading="lazy" />
-          <span class="podium-rank">🥈 2ND PLACE</span>
-        </div>
-        <div class="podium-body">
-          <p class="podium-date">22 APR 2026 · SIES</p>
-          <h3>PIXELS UI/UX 2026</h3>
-          <p class="podium-desc">2nd of 30 in a 2-hour solo design sprint — an emergency-response app UI built from scratch.</p>
-          <div class="podium-tags"><span>Hackathon</span><span>UI/UX</span><span>Solo</span></div>
-        </div>
-      </article>
-
-      <article class="podium-card rank-2">
-        <div class="podium-photo">
-          <img src="assets/Ideathon26.webp" alt="Ideathon 2026" loading="lazy" />
-          <span class="podium-rank">🥈 2ND PRIZE</span>
-        </div>
-        <div class="podium-body">
-          <p class="podium-date">19 APR 2026 · FR. AGNEL</p>
-          <h3>IDEATHON 2026</h3>
-          <p class="podium-desc">2nd prize (₹1K) for a sustainability-focused solution at a project showcase competition.</p>
-          <div class="podium-tags"><span>Showcase</span><span>Hardware</span><span>Sustainable</span></div>
-        </div>
-      </article>
-
-    </div>
-
-    <h3 class="exp-group-title"><span>🗂</span> The Archive <span class="arch-count" id="archCount">— SHOWING 7 OF 7</span></h3>
-
-    <div class="arch-filters">
-      <button class="arch-filter-btn active" data-filter="all" type="button">ALL <b>7</b></button>
-      <button class="arch-filter-btn" data-filter="hackathon" type="button">HACKATHONS <b>5</b></button>
-      <button class="arch-filter-btn" data-filter="contest" type="button">COMPETITIONS <b>2</b></button>
-    </div>
-
-    <div class="arch-list">
-
-      <div class="arch-row" data-cat="hackathon">
-        <img class="arch-thumb" src="assets/HackMatrix.webp" alt="HackMatrix 2026" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">9 AUG 2026</span>
-          </div>
-          <h3>HACKMATRIX IEEE 2026</h3>
-          <p class="arch-place">MIT GWALIOR</p>
-          <p class="arch-desc">Intense 24-hr hackathon — a healthcare app for rural India, shaped with input from real doctors.</p>
-          <div class="arch-tags"><span>Hackathon</span><span>HealthCare</span><span>AI/ML</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="hackathon">
-        <img class="arch-thumb" src="assets/Mircrosoft26.webp" alt="Microsoft x Shikunj Hackathon" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">1–2 MAY 2026</span>
-            <span class="arch-badge">TOP 10 · 500+ TEAMS</span>
-          </div>
-          <h3>MICROSOFT X SHIKUNJ AGENTIC AI HACKATHON</h3>
-          <p class="arch-place">JIT INDORE</p>
-          <p class="arch-desc">30-hour hackathon with a team of 4 — a cybersecurity awareness platform. Top 10 of 500+ teams, qualified for the pitching round.</p>
-          <div class="arch-tags"><span>Hackathon</span><span>Agentic AI</span><span>Microsoft</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="contest">
-        <img class="arch-thumb" src="assets/SDI.webp" alt="Solar Decathlon India 2026" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">NOV 25 – JUN 26</span>
-            <span class="arch-badge">₹25K GRANT</span>
-          </div>
-          <h3>SOLAR DECATHLON INDIA (SDI)</h3>
-          <p class="arch-place">RESIDENTIAL COOLING RETROFIT · TEAM OF 13</p>
-          <p class="arch-desc">Cleared D1 and qualified for D2 — a compact thermoelectric cooling & air purification system.</p>
-          <div class="arch-tags"><span>Competition</span><span>SDI</span><span>Sustainable</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="hackathon">
-        <img class="arch-thumb" src="assets/Hackfusion26.webp" alt="HackFusion 2026" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">8 FEB 2026</span>
-            <span class="arch-badge">TOP TEAMS</span>
-          </div>
-          <h3>HACKFUSION 2026</h3>
-          <p class="arch-place">SPIT X UMIT</p>
-          <p class="arch-desc">Built SiteOps — smart construction-site management with geofencing, face recognition and wage tracking.</p>
-          <div class="arch-tags"><span>Hackathon</span><span>SiteOps</span><span>IoT</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="hackathon">
-        <img class="arch-thumb" src="assets/Technova26.webp" alt="Technova 2026" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">17 JAN 2026</span>
-          </div>
-          <h3>TECHNOVA 2026</h3>
-          <p class="arch-place">ST XAVIER'S TECHNICAL INSTITUTE</p>
-          <p class="arch-desc">24-hour hackathon — a women's-safety SoS app prototype. First ever app build.</p>
-          <div class="arch-tags"><span>Hackathon</span><span>Women's Safety</span><span>App</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="contest">
-        <img class="arch-thumb" src="assets/Avhishkar25.webp" alt="Avhishkar 2025" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">9 DEC 2025</span>
-            <span class="arch-badge">PITCHING ROUND</span>
-          </div>
-          <h3>AVHISHKAR 2025</h3>
-          <p class="arch-place">A. P. SHAH INSTITUTE OF TECHNOLOGY</p>
-          <p class="arch-desc">Gamified-AI platform for sustainable farming (Agriculture & Animal Husbandry). Selected to pitch to judges.</p>
-          <div class="arch-tags"><span>Showcase</span><span>Sustainable</span><span>AI</span></div>
-        </div>
-      </div>
-
-      <div class="arch-row" data-cat="hackathon">
-        <img class="arch-thumb" src="assets/SIH25-26.webp" alt="Smart India Hackathon 2025" loading="lazy" />
-        <div class="arch-main">
-          <div class="arch-top">
-            <span class="arch-date">28 SEPT 2025</span>
-          </div>
-          <h3>SMART INDIA HACKATHON (SIH) 2025</h3>
-          <p class="arch-desc">Prototype — a gamified AI platform promoting sustainable farming practices across India.</p>
-          <div class="arch-tags"><span>Hackathon</span><span>Sustainable</span><span>AI</span></div>
-        </div>
-      </div>
-
-    </div>
-
-  </section>
-
-  <div class="orange-marquee">
-    <div class="marquee-track">
-      Ahh Achievements !&nbsp;&nbsp;&nbsp; Ahh Achievements !&nbsp;&nbsp;&nbsp; Ahh Achievements 
-      !&nbsp;&nbsp;&nbsp;
-      Ahh Achievements !&nbsp;&nbsp;&nbsp; Ahh Achievements !&nbsp;&nbsp;&nbsp; Ahh Achievements 
-      !&nbsp;&nbsp;&nbsp;
-    </div>
-  </div>
-
-  <!-- MILESTONES SECTION — PROOF OF WORK -->
-  <section class="milestones-new-section" id="milestones">
-
-    <h2 class="milestones-new-heading">
-      PROOF OF WORK
-    </h2>
-    <p class="proof-sub">NUMBERS, LEADERSHIP & PODIUMS.</p>
-
-    <!-- IMPACT BAND -->
-    <div class="impact-band">
-
-      <div class="impact-tile">
-        <h3><span class="count" data-count="5">0</span></h3>
-        <p>PODIUM FINISHES</p>
-      </div>
-
-      <div class="impact-tile">
-        <h3><span class="count" data-count="26" data-prefix="₹" data-suffix="K+">0</span></h3>
-        <p>GRANTS & PRIZE MONEY</p>
-      </div>
-
-      <div class="impact-tile">
-        <h3><span class="count" data-count="500" data-suffix="+">0</span></h3>
-        <p>TEAMS COMPETED AGAINST</p>
-      </div>
-
-      <div class="impact-tile">
-        <h3><span class="count" data-count="13">0</span></h3>
-        <p>LARGEST TEAM BUILT WITH</p>
-      </div>
-
-    </div>
-
-    <!-- LEADERSHIP SPOTLIGHT -->
-    <h3 class="proof-group-title"><span>★</span> LEADERSHIP</h3>
-
-    <article class="leader-spotlight">
-      <div class="leader-photo">
-        <img src="assets/IUCEEaward26.webp" alt="Best Student Chapter Award" loading="lazy" />
-        <span class="leader-seal">★ NATIONAL STAGE · BANGALORE</span>
-      </div>
-
-      <div class="leader-body">
-        <p class="leader-eyebrow">LEADERSHIP · COMMUNITY</p>
-
-        <h3>BEST STUDENT CHAPTER AWARD</h3>
-
-        <div class="leader-meta">
-          <span>🏢 ICTIEE 2026</span>
-          <span>📍 BANGALORE</span>
-          <span>🗓 JAN 2026</span>
-        </div>
-
-        <p class="leader-desc">
-          REPRESENTED SAKEC IUCEE STUDENT CHAPTER AS A STUDENT OFFICER,
-          LEADING INITIATIVES THAT SIGNIFICANTLY ENHANCED STUDENT ENGAGEMENT
-          AND TECHNICAL EXCELLENCE.
-        </p>
-
-        <div class="leader-tags">
-          <span>Leadership</span>
-          <span>Community</span>
-          <span>Student Officer</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- WALL OF FAME -->
-    <h3 class="proof-group-title"><span>🏆</span> WALL OF FAME</h3>
-
-    <div class="fame-marquee">
-      <div class="fame-track">
-
-        <div class="fame-card">
-          <span class="fame-medal">🏆</span>
-          <div><h4>EUREKA 2026</h4><p>1ST PRIZE · SAKEC</p></div>
-        </div>
-
-        <div class="fame-card">
-          <span class="fame-medal">🏆</span>
-          <div><h4>TANTRAVIHAR 2026</h4><p>1ST PRIZE · VIT</p></div>
-        </div>
-
-        <div class="fame-card">
-          <span class="fame-medal">🥈</span>
-          <div><h4>AETHER HACKCONQUEST</h4><p>RUNNER-UP · TCET</p></div>
-        </div>
-
-        <div class="fame-card">
-          <span class="fame-medal">🥈</span>
-          <div><h4>PIXELS UI/UX 2026</h4><p>2ND OF 30 · SIES</p></div>
-        </div>
-
-        <div class="fame-card">
-          <span class="fame-medal">🥈</span>
-          <div><h4>IDEATHON 2026</h4><p>2ND PRIZE · FR. AGNEL</p></div>
-        </div>
-
-        <div class="fame-card" aria-hidden="true">
-          <span class="fame-medal">🏆</span>
-          <div><h4>EUREKA 2026</h4><p>1ST PRIZE · SAKEC</p></div>
-        </div>
-
-        <div class="fame-card" aria-hidden="true">
-          <span class="fame-medal">🏆</span>
-          <div><h4>TANTRAVIHAR 2026</h4><p>1ST PRIZE · VIT</p></div>
-        </div>
-
-        <div class="fame-card" aria-hidden="true">
-          <span class="fame-medal">🥈</span>
-          <div><h4>AETHER HACKCONQUEST</h4><p>RUNNER-UP · TCET</p></div>
-        </div>
-
-        <div class="fame-card" aria-hidden="true">
-          <span class="fame-medal">🥈</span>
-          <div><h4>PIXELS UI/UX 2026</h4><p>2ND OF 30 · SIES</p></div>
-        </div>
-
-        <div class="fame-card" aria-hidden="true">
-          <span class="fame-medal">🥈</span>
-          <div><h4>IDEATHON 2026</h4><p>2ND PRIZE · FR. AGNEL</p></div>
-        </div>
-
-      </div>
-    </div>
-
-  </section>
-
-  <div class="orange-marquee">
-    <div class="marquee-track">
       Let's Connect !&nbsp;&nbsp;&nbsp; Let's Connect !&nbsp;&nbsp;&nbsp; Let's Connect 
       !&nbsp;&nbsp;&nbsp;
       Let's Connect !&nbsp;&nbsp;&nbsp; Let's Connect !&nbsp;&nbsp;&nbsp; Let's Connect
@@ -820,96 +767,62 @@
   </div>
 
   <!-- CONTACT SECTION -->
-  <section class="final-contact-section" id="contact">
+  <section class="cta-section" id="contact">
+    <div class="cta-glow" aria-hidden="true"></div>
 
-    <div class="contact-top-bar">
-      <p><span></span> AVAILABLE FOR FREELANCING</p>
-
-      <a href="#home" class="back-top-btn">
-        BACK TO TOP <span>↑</span>
-      </a>
+    <div class="cta-top">
+      <p class="cta-status"><span class="cta-dot" aria-hidden="true"></span>Available for freelancing</p>
+      <p class="cta-time" id="ctaTime">Mumbai, India</p>
+      <a href="#home" class="cta-top-link">Back to top <span aria-hidden="true">↑</span></a>
     </div>
 
-    <div class="final-contact-content">
+    <div class="cta-main">
+      <p class="cta-eyebrow"><span></span>CONTACT</p>
+      <h2 class="cta-title">Let's build something<br /><em>extraordinary.</em></h2>
+      <p class="cta-sub">Got a vision? I design fast, think deeply, and build experiences that actually work.</p>
 
-      <div class="final-contact-left">
-        <h2>
-          Let's Connect<br>
-          And Build<br>
-          Something<br>
-          Extraordinary
-        </h2>
-
-        <p>Let's make an Impact together ...</p>
+      <div class="cta-email-row">
+        <a class="cta-email" href="mailto:harshhhgahankar@gmail.com">harshhhgahankar@gmail.com</a>
+        <button type="button" class="cta-copy" id="ctaCopy" data-email="harshhhgahankar@gmail.com" aria-label="Copy email address">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V4.5A1.5 1.5 0 0 1 9.5 3h10A1.5 1.5 0 0 1 21 4.5v10a1.5 1.5 0 0 1-1.5 1.5H17M4.5 8h10A1.5 1.5 0 0 1 16 9.5v10a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 19.5v-10A1.5 1.5 0 0 1 4.5 8Z" /></svg>
+          <span id="ctaCopyLabel">Copy</span>
+        </button>
       </div>
 
-      <div class="final-contact-right">
-
-        <div class="contact-profile-row">
-          <img loading="lazy" src="assets/profile1.webp" alt="Harsh Gahankar">
-
-          <div>
-            <h3>Harsh Gahankar</h3>
-            <p>Software Engineer &amp;<br>UI/UX Creator</p>
-
-            <div class="contact-socials">
-
-              <!-- GitHub -->
-              <a href="https://github.com/harshgahankar" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.54-3.87-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18A11.1 11.1 0 0 1 12 5.98c.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.42.36.79 1.08.79 2.18v3.23c0 .31.21.68.8.56A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                </svg>
-              </a>
-
-              <!-- LinkedIn -->
-              <a href="https://www.linkedin.com/in/harsh-gahankar-030814343/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.32 8.14h4.36V23H.32V8.14ZM7.7 8.14h4.18v2.03h.06c.58-1.1 2-2.26 4.12-2.26 4.41 0 5.22 2.9 5.22 6.67V23h-4.36v-7.48c0-1.78-.03-4.08-2.49-4.08-2.49 0-2.87 1.95-2.87 3.96V23H7.7V8.14Z" />
-                </svg>
-              </a>
-
-              <!-- Instagram -->
-              <a href="https://www.instagram.com/harsh_gahankar/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 2A3.75 3.75 0 0 0 4 7.75v8.5A3.75 3.75 0 0 0 7.75 20h8.5A3.75 3.75 0 0 0 20 16.25v-8.5A3.75 3.75 0 0 0 16.25 4h-8.5ZM12 7.5A4.5 4.5 0 1 1 12 16.5 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5Zm5-2.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" />
-                </svg>
-              </a>
-
-              <!-- LeetCode -->
-              <a href="https://leetcode.com/u/harsh_gahankar/" target="_blank" rel="noopener" title="LeetCode" aria-label="LeetCode">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" />
-                </svg>
-              </a>
-
-            </div>
-          </div>
-        </div>
-
-        <div class="contact-email-block">
-          <p>Contact me</p>
-          <a href="mailto:harshhhgahankar@gmail.com">
-            harshhhgahankar@gmail.com
-          </a>
-        </div>
-
-        <p class="contact-small-text">
-          Got a vision? I design fast, think deeply, and<br>
-          build experiences that actually work.
-        </p>
-
-        <a href="mailto:harshhhgahankar@gmail.com" class="final-connect-btn">
-          Let’s Connect <span>→</span>
+      <div class="cta-links">
+        <a class="cta-link" href="https://www.linkedin.com/in/harsh-gahankar-030814343/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.32 8.14h4.36V23H.32V8.14ZM7.7 8.14h4.18v2.03h.06c.58-1.1 2-2.26 4.12-2.26 4.41 0 5.22 2.9 5.22 6.67V23h-4.36v-7.48c0-1.78-.03-4.08-2.49-4.08-2.49 0-2.87 1.95-2.87 3.96V23H7.7V8.14Z" /></svg>
+          LinkedIn <span aria-hidden="true">↗</span>
         </a>
-
+        <a class="cta-link" href="https://github.com/harshgahankar" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.54-3.87-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18A11.1 11.1 0 0 1 12 5.98c.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.42.36.79 1.08.79 2.18v3.23c0 .31.21.68.8.56A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <a class="cta-link" href="https://leetcode.com/u/harsh_gahankar/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" /></svg>
+          LeetCode <span aria-hidden="true">↗</span>
+        </a>
+        <a class="cta-link" href="https://www.instagram.com/harsh_gahankar/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 2A3.75 3.75 0 0 0 4 7.75v8.5A3.75 3.75 0 0 0 7.75 20h8.5A3.75 3.75 0 0 0 20 16.25v-8.5A3.75 3.75 0 0 0 16.25 4h-8.5ZM12 7.5A4.5 4.5 0 1 1 12 16.5 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5Zm5-2.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" /></svg>
+          Instagram <span aria-hidden="true">↗</span>
+        </a>
+        <a class="cta-link cta-link-resume" href="assets/Harsh-Gahankar-Resume.pdf" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" /></svg>
+          Resume <span aria-hidden="true">↓</span>
+        </a>
       </div>
-
     </div>
 
+    <div class="cta-foot">
+      <div class="cta-me">
+        <img loading="lazy" src="assets/profile1.webp" alt="Harsh Gahankar" />
+        <div>
+          <b>Harsh Gahankar</b>
+          <span>Software Engineer &amp; UI/UX Creator</span>
+        </div>
+      </div>
+      <p class="cta-copy-note">© 2026 Harsh Gahankar</p>
+    </div>
   </section>
 
   <script src="script.js"></script>
