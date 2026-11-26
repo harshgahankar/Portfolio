@@ -5297,7 +5297,7 @@ a {
 /* screen */
 .cart-screen {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   margin: 0 7px;
   overflow: hidden;
   border-radius: 12px;
@@ -5382,6 +5382,63 @@ a {
   color: #d4d4d4;
   font-size: clamp(11px, 1vw, 14px);
   line-height: 1.6;
+}
+
+/* project video: fills the screen; the title card shrinks to a caption bar
+   that fades out once the video is playing and comes back on hover/focus */
+.cart-video { display: none; }
+
+.cart-screen.has-video .cart-video {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050505;
+}
+
+.cart-screen.has-video .cart-play-bg,
+.cart-screen.has-video .cart-art,
+.cart-screen.has-video .cart-play-desc { display: none; }
+
+.cart-screen.has-video .cart-play-txt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 14px;
+  padding: 34px clamp(12px, 2vw, 22px) clamp(10px, 1.4vw, 16px);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.55) 60%, transparent);
+  transition: opacity 0.3s ease;
+}
+
+.cart-screen.has-video[data-state="on"] .cart-play-txt {
+  animation: cartHudFade 0.6s ease 4s forwards;
+}
+
+.cart-screen.has-video[data-state="on"]:hover .cart-play-txt,
+.cart-screen.has-video .cart-play-txt:focus-within {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes cartHudFade {
+  to { opacity: 0; }
+}
+
+.cart-screen.has-video .cart-play-name {
+  font-size: clamp(16px, 1.8vw, 26px);
+  text-shadow: none;
+}
+
+.cart-screen.has-video .cart-press {
+  margin: 0 0 0 auto;
 }
 
 .cart-press {

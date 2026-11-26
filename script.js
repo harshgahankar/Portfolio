@@ -648,6 +648,7 @@ updateSkills("software");
       desc: "AI-powered contract risk analysis platform",
       tags: ["Web", "AI", "Contracts"],
       img: "assets/Clausewise.webp",
+      video: "assets/videos/clause%20wise%20video.mp4",
       alt: "ClauseWise — AI-powered contract risk analysis platform preview",
       live: "https://clause-wise-org.vercel.app/",
       repo: "https://github.com/harshgahankar/ClauseWise",
@@ -663,6 +664,7 @@ updateSkills("software");
       desc: "Smart construction site management system",
       tags: ["App", "Geofencing", "IoT"],
       img: "assets/siteops.webp",
+      video: "assets/videos/siteops%20video.mp4",
       alt: "SiteOps — smart construction site management system preview",
       live: "https://site-ops-web.vercel.app/",
       repo: "https://github.com/harshgahankar/SiteOps",
@@ -679,6 +681,7 @@ updateSkills("software");
       desc: "API failure detection & debugging agent",
       tags: ["API", "AI", "Debugging"],
       img: "assets/faillens.webp",
+      video: "assets/videos/faillen%20ai%20video.mp4",
       alt: "Faillens AI — API failure detection and debugging agent preview",
       live: "https://faillensai.onrender.com/",
       repo: "https://github.com/DevSignerOmkar/faillensai",
@@ -694,6 +697,7 @@ updateSkills("software");
       desc: "AI recruitment platform that ranks and explains candidate–job fit",
       tags: ["AI/ML", "Vector Search", "Recruitment"],
       img: "assets/SkillOrbit.webp",
+      video: "assets/videos/skillorbit%20video.mp4",
       alt: "SkillOrbit — AI recruitment platform preview",
       live: "https://skilloribit.vercel.app/",
       repo: "https://github.com/harshgahankar/skilloribit",
@@ -709,6 +713,7 @@ updateSkills("software");
       desc: "Urban heat island analysis & mitigation planning tool for Mumbai, India",
       tags: ["AI/ML", "GIS", "Thermal"],
       img: "assets/ThermaCity.webp",
+      video: "assets/videos/thermacity%20video.mp4",
       alt: "ThermaCity — urban heat island analysis tool for Mumbai preview",
       live: "https://heat-mitigation.vercel.app/",
       repo: "https://github.com/srushtidedaniya24-web/Heat-Mitigation",
@@ -724,6 +729,7 @@ updateSkills("software");
       desc: "AI-powered intelligent assessment & academic integrity platform",
       tags: ["AI/ML", "Integrity", "Assessment"],
       img: "assets/Skillo.webp",
+      video: "assets/videos/skillo%20video.mp4",
       alt: "Skillo — AI-powered intelligent assessment and academic integrity platform preview",
       live: null,
       repo: "https://github.com/RutujaaaPathak/Skilio",
@@ -739,6 +745,7 @@ updateSkills("software");
       desc: "Platform that educates users about cyber threats, crimes, and effective prevention measures.",
       tags: ["Web", "Cyber Safety", "Awareness"],
       img: "assets/CyberResQ.webp",
+      video: "assets/videos/cyber%20resQ%20video.mp4",
       alt: "CyberResQ — Cyber Security Awareness Platform preview",
       live: "https://cyberresq.onrender.com/",
       repo: "https://github.com/DevSignerOmkar/CyberResQ",
@@ -755,6 +762,7 @@ updateSkills("software");
       desc: "CivicEye uses real-time AI vision to detect and classify public safety incidents, enabling faster and more reliable emergency response.",
       tags: ["OpenCV", "YOLO", "Real Time"],
       img: "assets/CivicEye.webp",
+      video: "assets/videos/civic-eye%20video.mp4",
       alt: "Civic Eye — Real-Time Computer Vision for Public Safety preview",
       live: null,
       repo: "https://github.com/harshgahankar/Civic-Eye",
@@ -771,6 +779,7 @@ updateSkills("software");
       desc: "Fashion storefront where you try clothes on with your live camera before buying",
       tags: ["Web", "AR Try-On", "E-commerce"],
       img: "assets/tryvelle.jpg", plain: true,
+      video: "assets/videos/Tryvella%20video.mp4",
       alt: "Tryvelle — virtual try-on fashion storefront preview",
       live: "https://tryvelle.vercel.app/",
       repo: "https://github.com/harshgahankar/Tryvelle",
@@ -780,11 +789,28 @@ updateSkills("software");
         "Size chart on every style",
         "Bag saved on the device · live on Vercel"
       ]
+    },
+    {
+      name: "Wanderer", cat: "AI TRAVEL COMPANION APP",
+      desc: "Mobile travel companion that plans trips, captures memories and turns finished trips into travel diaries",
+      tags: ["Flutter", "FastAPI", "AI"],
+      img: "assets/Wanderer.webp", plain: true,
+      video: "assets/videos/wanderer%20video.mp4",
+      alt: "Wanderer — AI travel companion app home screen",
+      live: null,
+      repo: "https://github.com/Aanchal1496/wanderer",
+      status: "soon", context: "Currently in development — Android first",
+      features: [
+        "Trips, day-by-day itinerary and expense tracking",
+        "Photo memories in grid, timeline and map views",
+        "Offline emergency details and a local culture guide",
+        "AI itinerary, captions and trip stories (in progress)"
+      ]
     }
   ];
 
   /* Cartridge accent colours, by project order. */
-  var COLORS = ["#FF7A18", "#2dd4bf", "#facc15", "#a78bfa", "#f87171", "#60a5fa", "#4ade80", "#f472b6", "#fb923c"];
+  var COLORS = ["#FF7A18", "#2dd4bf", "#facc15", "#a78bfa", "#f87171", "#60a5fa", "#4ade80", "#f472b6", "#fb923c", "#38bdf8"];
 
   var shelf = document.getElementById("cartShelf");
   var consoleEl = document.getElementById("cartConsole");
@@ -871,8 +897,38 @@ updateSkills("software");
     } catch (e) { /* audio unavailable: stay silent */ }
   }
 
+  /* --- project video on the screen --- */
+  var video = document.getElementById("cartVideo");
+
+  function videoAudible() { return soundOn && gesture && !demo; }
+
+  function playVideo() {
+    if (!video || !video.getAttribute("src") || reduceMotion) return;
+    video.muted = !videoAudible();
+    var pr = video.play();
+    /* unmuted autoplay can be refused: fall back to muted */
+    if (pr && pr.catch) pr.catch(function () { video.muted = true; video.play().catch(function () {}); });
+  }
+
+  function setVideo(p) {
+    if (!video) return;
+    video.pause();
+    if (p && p.video) {
+      screen.classList.add("has-video");
+      video.setAttribute("aria-label", p.name + " demo video");
+      video.controls = reduceMotion; /* no autoplay for reduced motion: let them press play */
+      video.preload = "auto";
+      video.src = p.video;
+    } else {
+      screen.classList.remove("has-video");
+      video.removeAttribute("src");
+      video.load();
+    }
+  }
+
   function setSound(on) {
     soundOn = on;
+    if (video) video.muted = !videoAudible();
     try { localStorage.setItem("hg-sound", on ? "on" : "off"); } catch (e) { /* storage blocked */ }
     if (!soundBtn) return;
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
@@ -1053,11 +1109,12 @@ updateSkills("software");
     screenBg.src = p.img;
     screenImg.src = p.img;
     screenImg.alt = p.alt;
+    setVideo(p);
     if (reduceMotion) { screen.setAttribute("data-state", "on"); return; }
     screen.setAttribute("data-state", "blank");
     void screen.offsetWidth; /* restart the loading bar */
     screen.setAttribute("data-state", "booting");
-    later(function () { screen.setAttribute("data-state", "on"); sfx("chime"); }, 850);
+    later(function () { screen.setAttribute("data-state", "on"); sfx("chime"); playVideo(); }, 850);
   }
 
   /* --- drop the cartridge from the raised position into the slot --- */
@@ -1124,8 +1181,19 @@ updateSkills("software");
     loaded = -1;
     dockCart.className = "cart-dock-cart ejecting";
     screen.setAttribute("data-state", "idle");
+    setVideo(null);
     sync(true);
     sfx("eject");
+  }
+
+  /* pause the video while the console is scrolled away; resume when it's back */
+  if (video && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) video.pause();
+        else if (screen.getAttribute("data-state") === "on" && video.paused) playVideo();
+      });
+    }, { threshold: 0.25 }).observe(screen);
   }
 
   /* --- click / keyboard --- */
@@ -1168,7 +1236,7 @@ updateSkills("software");
 
   /* --- attract mode: after IDLE ms with no activity the console cycles by itself.
      Moving the pointer or scrolling pauses it; a click, key or touch ends it. --- */
-  var IDLE = 10000, STEP = 5500;
+  var IDLE = 10000, STEP = 12000; /* STEP: long enough to see some of each video */
   var demoDead = reduceMotion, demoTimer = null, inView = false, lastActive = Date.now();
 
   function demoOff() {
